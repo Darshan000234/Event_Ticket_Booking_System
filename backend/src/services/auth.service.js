@@ -11,15 +11,21 @@ export class AuthError extends Error {
 
 }
 
-export async function registerUser(userData) {
+function isValidEmail(email) {
+
+    return typeof email === "string" &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+}
+
+function validateRegistration(userData) {
 
     const { name, email, password } = userData ?? {};
 
     if (
         typeof name !== "string" ||
         !name.trim() ||
-        typeof email !== "string" ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        !isValidEmail(email) ||
         typeof password !== "string" ||
         password.length < 8 ||
         Buffer.byteLength(password, "utf8") > 72
@@ -30,9 +36,17 @@ export async function registerUser(userData) {
         );
     }
 
+}
+
+export async function registerUser(userData) {
+
+    validateRegistration(userData);
+
+    const { name, email, password } = userData;
+
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const user = await prisma.user.create({
+    return prisma.user.create({
         data: {
             name: name.trim(),
             email: email.trim().toLowerCase(),
@@ -47,5 +61,4 @@ export async function registerUser(userData) {
         }
     });
 
-    return user;
 }
