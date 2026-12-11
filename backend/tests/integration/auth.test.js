@@ -146,92 +146,88 @@ describe("Post /api/auth/register", () => {
   });
 });
 
-
 async function createTestUser(role = "USER") {
-
-    return prisma.user.create({
-        data: {
-            name: "Test User",
-            email,
-            passwordHash: await bcrypt.hash(
-                "Password123", 10
-            ),
-            role
-        }
-    });
-
+  return prisma.user.create({
+    data: {
+      name: "Test User",
+      email,
+      passwordHash: await bcrypt.hash("Password123", 10),
+      role,
+    },
+  });
 }
 
 describe("POST /api/auth/login", () => {
+  it.each(["USER", "ADMIN"])(
+    "should authenticate a valid user and return a JWT",
+    async (role) => {
+      const user = await createTestUser(role);
 
-    it.each(["USER", "ADMIN"])(
-        "should authenticate a valid user and return a JWT",
-        async (role) => {
+      const response = await request(app).post("/api/auth/login").send({
+        email,
+        password: "Password123",
+      });
 
-            const user = await createTestUser(role);
+      expect(response.status).toBe(200);
+      expect(response.body.token).toBeDefined();
 
-            const response = await request(app)
-                .post("/api/auth/login")
-                .send({
-                    email,
-                    password: "Password123"
-                });
+      const payload = jwt.verify(response.body.token, process.env.JWT_SECRET);
 
-            expect(response.status).toBe(200);
-            expect(response.body.token).toBeDefined();
+      expect(payload.sub).toBe(String(user.id));
+      expect(payload.role).toBe(role);
+      expect(payload.exp).toBeGreaterThan(payload.iat);
 
-            const payload = jwt.verify(
-                response.body.token,
-                process.env.JWT_SECRET
-            );
+      expect(response.body.user.role).toBe(role);
 
-            expect(payload.sub).toBe(String(user.id));
-            expect(payload.role).toBe(role);
-            expect(payload.exp).toBeGreaterThan(payload.iat);
+      expect(response.body.user).not.toHaveProperty("passwordHash");
+    },
+  );
 
-            expect(response.body.user.role).toBe(role);
+  it("should reject an incorrect password", async () => {
+    await createTestUser();
 
-            expect(response.body.user)
-                .not.toHaveProperty("passwordHash");
-        }
-    );
-
-    it("should reject an incorrect password", async () => {
-
-        await createTestUser();
-
-        const response = await request(app)
-            .post("/api/auth/login")
-            .send({
-                email,
-                password: "WrongPassword"
-            });
-
-        expect(response.status).toBe(401);
-
-        expect(response.body.message)
-            .toBe("Invalid email or password");
-
-        expect(response.body)
-            .not.toHaveProperty("token");
+    const response = await request(app).post("/api/auth/login").send({
+      email,
+      password: "WrongPassword",
     });
 
-    it("should reject a nonexistent user", async () => {
+    expect(response.status).toBe(401);
 
-        const response = await request(app)
-            .post("/api/auth/login")
-            .send({
-                email,
-                password: "Password123"
-            });
+    expect(response.body.message).toBe("Invalid email or password");
 
-        expect(response.status).toBe(401);
+    expect(response.body).not.toHaveProperty("token");
+  });
 
-        expect(response.body.message)
-            .toBe("Invalid email or password");
-
-        expect(response.body)
-            .not.toHaveProperty("token");
+  it("should reject a nonexistent user", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email,
+      password: "Password123",
     });
 
+    expect(response.status).toBe(401);
+
+    expect(response.body.message).toBe("Invalid email or password");
+
+    expect(response.body).not.toHaveProperty("token");
+  });
+
+  it.each([
+    ["missing email", { email: undefined }],
+    ["invalid email", { email: "invalid-email" }],
+    ["missing password", { password: undefined }],
+    ["empty password", { password: "" }],
+    ["oversized password", { password: "a".repeat(73) }],
+  ])("should reject login with %s", async (_, overrides) => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email,
+        password: "Password123",
+        ...overrides,
+      });
+
+    expect(response.status).toBe(400);
+
+    expect(response.body).not.toHaveProperty("token");
+  });
 });
