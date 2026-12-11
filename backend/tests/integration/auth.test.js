@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import { randomUUID } from "node:crypto";
 import app from "../../src/app.js";
 import prisma from "../../src/config/database.js";
-
+import jwt from "jsonwebtoken";
 let email;
 let invalidEmail;
 
@@ -119,36 +119,119 @@ describe("Post /api/auth/register", () => {
     expect(count).toBe(1);
   });
 
-  it("should prevent concurrent duplicate registrations",
-    async () => {
+  it("should prevent concurrent duplicate registrations", async () => {
+    const userData = {
+      name: "Test User",
+      email,
+      password: "Password123",
+    };
 
-        const userData = {
+    const responses = await Promise.all([
+      request(app).post("/api/auth/register").send(userData),
+
+      request(app).post("/api/auth/register").send(userData),
+    ]);
+
+    const statuses = responses
+      .map((response) => response.status)
+      .sort((a, b) => a - b);
+
+    expect(statuses).toEqual([201, 409]);
+
+    const count = await prisma.user.count({
+      where: { email },
+    });
+
+    expect(count).toBe(1);
+  });
+});
+
+
+async function createTestUser(role = "USER") {
+
+    return prisma.user.create({
+        data: {
             name: "Test User",
             email,
-            password: "Password123"
-        };
+            passwordHash: await bcrypt.hash(
+                "Password123", 10
+            ),
+            role
+        }
+    });
 
-        const responses = await Promise.all([
-            request(app)
-                .post("/api/auth/register")
-                .send(userData),
+}
 
-            request(app)
-                .post("/api/auth/register")
-                .send(userData)
-        ]);
+describe("POST /api/auth/login", () => {
 
-        const statuses = responses
-            .map(response => response.status)
-            .sort((a, b) => a - b);
+    it.each(["USER", "ADMIN"])(
+        "should authenticate a valid user and return a JWT",
+        async (role) => {
 
-        expect(statuses).toEqual([201, 409]);
+            const user = await createTestUser(role);
 
-        const count = await prisma.user.count({
-            where: { email }
-        });
+            const response = await request(app)
+                .post("/api/auth/login")
+                .send({
+                    email,
+                    password: "Password123"
+                });
 
-        expect(count).toBe(1);
-    }
-);
+            expect(response.status).toBe(200);
+            expect(response.body.token).toBeDefined();
+
+            const payload = jwt.verify(
+                response.body.token,
+                process.env.JWT_SECRET
+            );
+
+            expect(payload.sub).toBe(String(user.id));
+            expect(payload.role).toBe(role);
+            expect(payload.exp).toBeGreaterThan(payload.iat);
+
+            expect(response.body.user.role).toBe(role);
+
+            expect(response.body.user)
+                .not.toHaveProperty("passwordHash");
+        }
+    );
+
+    it("should reject an incorrect password", async () => {
+
+        await createTestUser();
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email,
+                password: "WrongPassword"
+            });
+
+        expect(response.status).toBe(401);
+
+        expect(response.body.message)
+            .toBe("Invalid email or password");
+
+        expect(response.body)
+            .not.toHaveProperty("token");
+    });
+
+    it("should reject a nonexistent user", async () => {
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email,
+                password: "Password123"
+            });
+
+        expect(response.status).toBe(401);
+
+        expect(response.body.message)
+            .toBe("Invalid email or password");
+
+        expect(response.body)
+            .not.toHaveProperty("token");
+    });
+
 });
