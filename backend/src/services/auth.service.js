@@ -10,6 +10,13 @@ export class AuthError extends Error {
   }
 }
 
+const PUBLIC_USER_FIELDS = {
+    id: true,
+    name: true,
+    email: true,
+    role: true
+};
+
 function isValidEmail(email) {
   return (
     typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -64,12 +71,7 @@ export async function registerUser(userData) {
         passwordHash,
         role: "USER",
       },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-      },
+      select: PUBLIC_USER_FIELDS,
     });
   } catch (error) {
     if (error.code === "P2002") {
@@ -83,16 +85,13 @@ export async function registerUser(userData) {
 export async function loginUser(userData) {
   validateLogin(userData);
   const { email, password } = userData ?? {};
-  
+
   const user = await prisma.user.findUnique({
     where: {
       email: email.trim().toLowerCase(),
     },
     select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
+      ...PUBLIC_USER_FIELDS,
       passwordHash: true,
     },
   });
