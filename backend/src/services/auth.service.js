@@ -31,6 +31,24 @@ function validateRegistration(userData) {
   }
 }
 
+function validateLogin(userData) {
+
+    const { email, password } = userData ?? {};
+
+    if (
+        !isValidEmail(email) ||
+        typeof password !== "string" ||
+        password.length === 0 ||
+        Buffer.byteLength(password, "utf8") > 72
+    ) {
+        throw new AuthError(
+            400,
+            "Invalid login details"
+        );
+    }
+
+}
+
 export async function registerUser(userData) {
   validateRegistration(userData);
 
@@ -63,19 +81,9 @@ export async function registerUser(userData) {
 }
 
 export async function loginUser(userData) {
+  validateLogin(userData);
   const { email, password } = userData ?? {};
-
-  if (
-        !isValidEmail(email) ||
-        typeof password !== "string" ||
-        password.length === 0 ||
-        Buffer.byteLength(password, "utf8") > 72
-    ) {
-        throw new AuthError(
-            400,
-            "Invalid login details"
-        );
-    }
+  
   const user = await prisma.user.findUnique({
     where: {
       email: email.trim().toLowerCase(),
