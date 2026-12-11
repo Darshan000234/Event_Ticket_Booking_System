@@ -46,19 +46,33 @@ export async function registerUser(userData) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    return prisma.user.create({
-        data: {
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            passwordHash,
-            role: "USER"
-        },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true
+    try {
+
+        return await prisma.user.create({
+            data: {
+                name: name.trim(),
+                email: email.trim().toLowerCase(),
+                passwordHash,
+                role: "USER"
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true
+            }
+        });
+
+    } catch (error) {
+
+        if (error.code === "P2002") {
+            throw new AuthError(
+                409,
+                "Email already registered"
+            );
         }
-    });
+
+        throw error;
+    }
 
 }
