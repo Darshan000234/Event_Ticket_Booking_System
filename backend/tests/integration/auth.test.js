@@ -118,4 +118,37 @@ describe("Post /api/auth/register", () => {
 
     expect(count).toBe(1);
   });
+
+  it("should prevent concurrent duplicate registrations",
+    async () => {
+
+        const userData = {
+            name: "Test User",
+            email,
+            password: "Password123"
+        };
+
+        const responses = await Promise.all([
+            request(app)
+                .post("/api/auth/register")
+                .send(userData),
+
+            request(app)
+                .post("/api/auth/register")
+                .send(userData)
+        ]);
+
+        const statuses = responses
+            .map(response => response.status)
+            .sort((a, b) => a - b);
+
+        expect(statuses).toEqual([201, 409]);
+
+        const count = await prisma.user.count({
+            where: { email }
+        });
+
+        expect(count).toBe(1);
+    }
+);
 });
