@@ -1,11 +1,4 @@
-import {
-    describe,
-    it,
-    expect,
-    beforeEach,
-    afterEach,
-    afterAll
-} from "vitest";
+import { describe, it, expect, beforeEach, afterEach, afterAll } from "vitest";
 
 import request from "supertest";
 import bcrypt from "bcrypt";
@@ -16,49 +9,89 @@ import prisma from "../../src/config/database.js";
 let email;
 let invalidEmail;
 
-beforeEach(()=>{
-    email = `${randomUUID()}@example.com`;
-    invalidEmail = `invalid-${randomUUID()}`;
+beforeEach(() => {
+  email = `${randomUUID()}@example.com`;
+  invalidEmail = `invalid-${randomUUID()}`;
 });
 
-afterEach(async ()=>{
-    await prisma.user.deleteMany({
-        where : {
-            email : {
-                in : [email,invalidEmail]
-            }
-        }
+afterEach(async () => {
+  await prisma.user.deleteMany({
+    where: {
+      email: {
+        in: [email, invalidEmail],
+      },
+    },
+  });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe("Post /api/auth/register", () => {
+  it("should register new user successfully", async () => {
+    const userData = {
+      name: "Test user",
+      email,
+      password: "Password123",
+    };
+
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send(userData);
+    expect(response.status).toBe(201);
+    expect(response.body.user.email).toBe(email);
+
+    const user = await prisma.user.findUnique({
+      where: { email },
     });
-});
 
-afterAll(async ()=>{
-    await prisma.$disconnect();
-});
+    expect(user).not.toBeNull();
+    expect(await bcrypt.compare(userData.password, user.passwordHash)).toBe(
+      true,
+    );
 
-describe("Post /api/auth/register",()=>{
-    it("should register new user successfully",async ()=>{
-        const userData = {
-            name : "Test user",
-            email,
-            password : "Password123"
-        }
-        
-        const response = await request(app).post("/api/auth/register").send(userData);
-        expect(response.status).toBe(201);
-        expect(response.body.user.email).toBe(email);
+    expect(response.body.user).not.toHaveProperty("passwordHash");
+  });
 
-        const user = await prisma.user.findUnique({
-            where : { email }
-        });
+  it.each([
+    ["empty name", { name: "" }],
+    ["missing name", { name: undefined }],
+    ["short password", { password: "123" }],
+    ["missing password", { password: undefined }],
+    ["oversized password", { password: "a".repeat(73) }],
+  ])("should reject registration with %s", async (_, overrides) => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({
+        name: "Test User",
+        email,
+        password: "Password123",
+        ...overrides,
+      });
 
-        expect(user).not.toBeNull();
-        expect(
-            await bcrypt.compare(
-                userData.password,
-                user.passwordHash
-            )
-        ).toBe(true);
+    expect(response.status).toBe(400);
 
-        expect(response.body.user).not.toHaveProperty("passwordHash");
+    const user = await prisma.user.findUnique({
+      where: { email },
     });
+
+    expect(user).toBeNull();
+  });
+
+  it("should reject an invalid email", async () => {
+    const response = await request(app).post("/api/auth/register").send({
+      name: "Test User",
+      email: invalidEmail,
+      password: "Password123",
+    });
+
+    expect(response.status).toBe(400);
+
+    const user = await prisma.user.findUnique({
+      where: { email: invalidEmail },
+    });
+
+    expect(user).toBeNull();
+  });
 });
