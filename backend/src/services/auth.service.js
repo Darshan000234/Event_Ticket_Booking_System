@@ -63,58 +63,43 @@ export async function registerUser(userData) {
 }
 
 export async function loginUser(userData) {
+  const { email, password } = userData ?? {};
 
-    const { email, password } = userData ?? {};
+  const user = await prisma.user.findUnique({
+    where: {
+      email: email.trim().toLowerCase(),
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      passwordHash: true,
+    },
+  });
 
-    const user = await prisma.user.findUnique({
-        where: {
-            email: email.trim().toLowerCase()
-        },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            passwordHash: true
-        }
-    });
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    throw new AuthError(401, "Invalid email or password");
+  }
 
-    if (!user) {
-        throw new AuthError(
-            401,
-            "Invalid email or password"
-        );
-    }
+  const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
-    const isPasswordValid = await bcrypt.compare(
-        password,
-        user.passwordHash
-    );
+  const token = jwt.sign(
+    {
+      sub: String(user.id),
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+      algorithm: "HS256",
+    },
+  );
 
-    if (!isPasswordValid) {
-        throw new AuthError(
-            401,
-            "Invalid email or password"
-        );
-    }
+  const { passwordHash, ...safeUser } = user;
 
-    const token = jwt.sign(
-        {
-            sub: String(user.id),
-            role: user.role
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: process.env.JWT_EXPIRES_IN || "1d",
-            algorithm: "HS256"
-        }
-    );
-
-    const { passwordHash, ...safeUser } = user;
-
-    return {
-        token,
-        user: safeUser
-    };
-
+  return {
+    token,
+    user: safeUser,
+  };
 }
