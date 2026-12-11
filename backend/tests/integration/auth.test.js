@@ -94,4 +94,28 @@ describe("Post /api/auth/register", () => {
 
     expect(user).toBeNull();
   });
+
+  it("should reject registration with an existing email", async () => {
+    await prisma.user.create({
+      data: {
+        name: "Existing User",
+        email,
+        passwordHash: await bcrypt.hash("Password123", 10),
+      },
+    });
+
+    const response = await request(app).post("/api/auth/register").send({
+      name: "Another User",
+      email,
+      password: "AnotherPassword123",
+    });
+
+    expect(response.status).toBe(409);
+
+    const count = await prisma.user.count({
+      where: { email },
+    });
+
+    expect(count).toBe(1);
+  });
 });
