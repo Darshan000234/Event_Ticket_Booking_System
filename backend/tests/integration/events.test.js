@@ -67,6 +67,34 @@ async function createAuthenticatedUser(role) {
   return { user, token };
 }
 
+async function expectInvalidEvent(overrides, message) {
+
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+            ...eventData,
+            ...overrides
+        });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe(message);
+
+    const event = await prisma.event.findFirst({
+        where: {
+            OR: [
+                { eventCode: eventData.eventCode },
+                { name: eventData.name }
+            ]
+        }
+    });
+
+    expect(event).toBeNull();
+
+}
+
 describe("POST /api/events", () => {
   it("should reject unauthenticated event creation", async () => {
     const response = await request(app).post("/api/events").send(eventData);
@@ -171,5 +199,14 @@ describe("POST /api/events", () => {
 
     expect(event).toBeNull();
 
+  });
+  it("should reject an empty event name", async () => {
+
+    await expectInvalidEvent(
+        { name: "" },
+        "Invalid event name"
+    );
+
 });
 });
+
