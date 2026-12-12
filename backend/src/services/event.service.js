@@ -1,7 +1,25 @@
 import prisma from "../config/database.js";
 
-export async function createEvent(eventData) {
+export class EventError extends Error {
 
+    constructor(statusCode, message) {
+        super(message);
+        this.name = "EventError";
+        this.statusCode = statusCode;
+    }
+
+}
+
+export async function createEvent(eventData) {
+    if (
+    typeof eventData?.eventCode !== "string" ||
+    !eventData.eventCode.trim()
+) {
+    throw new EventError(
+        400,
+        "Invalid event code"
+    );
+}
     return prisma.event.create({
         data: {
             eventCode: eventData.eventCode,
