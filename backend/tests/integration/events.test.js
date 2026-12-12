@@ -1037,4 +1037,125 @@ describe("POST /api/events/:id/book", () => {
 
     expect(storedEvent.seatsAvailable).toBe(5 - tickets);
   });
+
+  it.each([0, -1, 1.5, "2", undefined])(
+    "should reject invalid ticket quantity %j",
+    async (tickets) => {
+      const { token } = await createAuthenticatedUser("USER");
+
+      const event = await createStoredEvent(
+        "invalid-quantity",
+        new Date(Date.now() + 86400000),
+      );
+
+      const response = await bookTickets(event.id, token, tickets);
+
+      expect(response.status).toBe(400);
+
+      expect(response.body.message).toBe("Invalid ticket quantity");
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent.seatsAvailable).toBe(event.seatsAvailable);
+
+      expect(
+        await prisma.booking.count({
+          where: { eventId: event.id },
+        }),
+      ).toBe(0);
+    },
+  );
+
+  it("should reject booking with an invalid event ID", async () => {
+    const { token } = await createAuthenticatedUser("USER");
+
+    const response = await bookTickets("abc", token, 2);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Invalid event ID");
+  });
+
+  it("should reject booking for a nonexistent event", async () => {
+    const { token } = await createAuthenticatedUser("USER");
+
+    const event = await createStoredEvent(
+      "deleted",
+      new Date(Date.now() + 86400000),
+    );
+
+    await prisma.event.delete({
+      where: { id: event.id },
+    });
+
+    const response = await bookTickets(event.id, token, 2);
+
+    expect(response.status).toBe(404);
+
+    expect(response.body.message).toBe("Event not found");
+  });
+
+  it("should reject booking for a past event", async () => {
+    const { token } = await createAuthenticatedUser("USER");
+
+    const event = await createStoredEvent(
+      "past",
+      new Date(Date.now() - 86400000),
+    );
+
+    const response = await bookTickets(event.id, token, 2);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Event has already started");
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(event.seatsAvailable);
+
+    expect(
+      await prisma.booking.count({
+        where: { eventId: event.id },
+      }),
+    ).toBe(0);
+  });
+
+  it.each([
+    [1, 2],
+    [0, 1],
+  ])(
+    "should reject booking when %i seats exist and %i are requested",
+    async (seatsAvailable, tickets) => {
+      const { token } = await createAuthenticatedUser("USER");
+
+      const event = await createStoredEvent(
+        "insufficient-seats",
+        new Date(Date.now() + 86400000),
+        { seatsAvailable },
+      );
+
+      const response = await bookTickets(event.id, token, tickets);
+
+      expect(response.status).toBe(409);
+
+      expect(response.body.message).toBe("Insufficient available seats");
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent.seatsAvailable).toBe(seatsAvailable);
+
+      expect(
+        await prisma.booking.count({
+          where: { eventId: event.id },
+        }),
+      ).toBe(0);
+    },
+  );
+
 });
