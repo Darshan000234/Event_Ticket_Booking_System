@@ -1,29 +1,25 @@
-import { registerUser, AuthError, loginUser } from "../services/auth.service";
+import {
+    registerUser,
+    loginUser
+} from "../services/auth.service.js";
 
-function handleAuthError(error,res){
-    if (error instanceof Error){
-        return res.status(error.statusCode).json({
-            message: error.message 
-        });
+export async function register(req, res, next) {
+
+    try {
+
+        const user = await registerUser(req.body);
+
+        return res.status(201).json({ user });
+
+    } catch (error) {
+
+        next(error);
+
     }
 
-    return res.status(500).json({
-        message: "Internal server Error" 
-    });
-};
-
-export async function register(req, res) {
-  try {
-    const user = await registerUser(req.body);
-    return res.status(201).json({
-      user,
-    });
-  } catch (error) {
-    return handleAuthError(error, res);
-  }
 }
 
-export async function login(req, res) {
+export async function login(req, res, next) {
 
     try {
 
@@ -33,7 +29,8 @@ export async function login(req, res) {
 
     } catch (error) {
 
-        return handleAuthError(error, res);
+        next(error);
+
     }
 
 }

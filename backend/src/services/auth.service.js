@@ -1,13 +1,18 @@
 import bcrypt from "bcrypt";
 import prisma from "../config/database.js";
 import jwt from "jsonwebtoken";
+import { AppError } from "../errors/app.error.js";
 
-export class AuthError extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.name = "AuthError";
-    this.statusCode = statusCode;
-  }
+export class AuthError extends AppError {
+
+    constructor(statusCode, message) {
+
+        super(statusCode, message);
+
+        this.name = "AuthError";
+
+    }
+
 }
 
 const PUBLIC_USER_FIELDS = {

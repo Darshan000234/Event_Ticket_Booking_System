@@ -1,9 +1,6 @@
-import {
-    createEvent,
-    EventError
-} from "../services/event.service.js";
+import { createEvent } from "../services/event.service.js";
 
-export async function addEvent(req, res) {
+export async function addEvent(req, res, next) {
 
     try {
 
@@ -15,17 +12,7 @@ export async function addEvent(req, res) {
 
     } catch (error) {
 
-        if (error instanceof EventError) {
-
-            return res.status(error.statusCode).json({
-                message: error.message
-            });
-
-        }
-
-        return res.status(500).json({
-            message: "Internal server error"
-        });
+        next(error);
 
     }
 

@@ -1,15 +1,31 @@
 import prisma from "../config/database.js";
+import { AppError } from "../errors/app.error.js";
 
-export class EventError extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.name = "EventError";
-    this.statusCode = statusCode;
-  }
+export class EventError extends AppError {
+
+    constructor(statusCode, message) {
+
+        super(statusCode, message);
+
+        this.name = "EventError";
+
+    }
+
 }
 
 function isNonEmptyString(value) {
-  return typeof value === "string" && value.trim().length > 0;
+
+    return typeof value === "string" &&
+        value.trim().length > 0;
+
+}
+
+function isNonNegativeInteger(value) {
+
+    return Number.isInteger(value) &&
+        value >= 0 &&
+        value <= 2147483647;
+
 }
 
 function isValidEventDate(value) {
@@ -39,7 +55,7 @@ function isValidEventDate(value) {
 
 }
 
-export async function createEvent(eventData) {
+function validateEventData(eventData) {
 
     if (!isNonEmptyString(eventData?.eventCode)) {
         throw new EventError(400, "Invalid event code");
@@ -61,21 +77,19 @@ export async function createEvent(eventData) {
         throw new EventError(400, "Invalid event date");
     }
 
-    if (
-        !Number.isInteger(eventData.ticketPrice) ||
-        eventData.ticketPrice < 0 ||
-        eventData.ticketPrice > 2147483647
-    ) {
+    if (!isNonNegativeInteger(eventData.ticketPrice)) {
         throw new EventError(400, "Invalid ticket price");
     }
 
-    if (
-        !Number.isInteger(eventData.seatsAvailable) ||
-        eventData.seatsAvailable < 0 ||
-        eventData.seatsAvailable > 2147483647
-    ) {
+    if (!isNonNegativeInteger(eventData.seatsAvailable)) {
         throw new EventError(400, "Invalid available seats");
     }
+
+}
+
+export async function createEvent(eventData) {
+
+    validateEventData(eventData);
 
     try {
 
