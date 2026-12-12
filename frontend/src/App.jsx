@@ -9,7 +9,7 @@ import GuestRoute from "./routes/GuestRoute";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
-
+import EventsPage from "./pages/EventsPage";
 function App() {
   return (
     <Routes>
@@ -24,16 +24,9 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route
-            path="events"
-            element={
-              <PlaceholderPage
-                title="Explore events"
-                description="Discover upcoming experiences and book your next event."
-                feature="Events catalogue"
-                message="The event catalogue will be implemented in the upcoming events phase."
-              />
-            }
-          />
+    path="events"
+    element={<EventsPage />}
+/>
 
           <Route
             path="my-bookings"

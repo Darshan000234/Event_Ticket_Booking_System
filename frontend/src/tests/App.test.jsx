@@ -13,8 +13,10 @@ import {
     it,
     expect,
     beforeEach,
-    afterEach
+    afterEach,
+    vi
 } from "vitest";
+
 
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
@@ -24,6 +26,12 @@ import api from "../api/client";
 import AuthProvider from "../auth/AuthProvider";
 import { useAuth } from "../auth/authContext";
 import { SESSION_KEY } from "../auth/session";
+
+vi.mock("../pages/EventsPage", () => ({
+    default: function MockEventsPage() {
+        return <h1>Explore events</h1>;
+    }
+}));
 
 function createSession(
     role = "USER",
