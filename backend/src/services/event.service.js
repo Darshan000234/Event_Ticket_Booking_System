@@ -89,7 +89,13 @@ function validateEventData(eventData) {
 
 export async function getUpcomingEvents() {
 
-    return prisma.event.findMany();
+    return prisma.event.findMany({
+        where: {
+            dateTime: {
+                gt: new Date()
+            }
+        }
+    });
 
 }
 
