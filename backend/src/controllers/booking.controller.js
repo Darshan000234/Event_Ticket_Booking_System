@@ -1,4 +1,8 @@
-import { bookEvent, getMyBookings } from "../services/booking.service.js";
+import {
+  bookEvent,
+  getMyBookings,
+  cancelBooking,
+} from "../services/booking.service.js";
 
 export async function createBooking(req, res, next) {
   try {
@@ -22,6 +26,18 @@ export async function getBookings(req, res, next) {
 
     return res.status(200).json({
       bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancelUserBooking(req, res, next) {
+  try {
+    const booking = await cancelBooking(req.params.id, req.user.id);
+
+    return res.status(200).json({
+      booking,
     });
   } catch (error) {
     next(error);

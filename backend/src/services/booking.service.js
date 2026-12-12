@@ -2,10 +2,25 @@ import prisma from "../config/database.js";
 import { AppError } from "../errors/app.error.js";
 import { parseEventId } from "./event.service.js";
 
+
 function validateTicketQuantity(tickets) {
   if (!Number.isInteger(tickets) || tickets < 1 || tickets > 2147483647) {
     throw new AppError(400, "Invalid ticket quantity");
   }
+}
+
+function parseBookingId(value) {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+    throw new AppError(400, "Invalid booking ID");
+  }
+
+  const id = Number(value);
+
+  if (!Number.isSafeInteger(id) || id > 2147483647) {
+    throw new AppError(400, "Invalid booking ID");
+  }
+
+  return id;
 }
 
 async function handleUnavailableEvent(tx, eventId) {
@@ -95,3 +110,65 @@ export async function getMyBookings(userId) {
     orderBy: [{ bookedAt: "desc" }, { id: "desc" }],
   });
 }
+
+export async function cancelBooking(id, userId) {
+  const bookingId = parseBookingId(id);
+
+  return prisma.$transaction(
+    async (tx) => {
+      const [booking] = await tx.booking.updateManyAndReturn({
+        where: {
+          id: bookingId,
+          userId,
+          status: "CONFIRMED",
+        },
+        data: {
+          status: "CANCELLED",
+        },
+      });
+
+      if (!booking) {
+        const existingBooking = await tx.booking.findUnique({
+          where: { id: bookingId },
+        });
+
+        if (!existingBooking) {
+          throw new AppError(404, "Booking not found");
+        }
+
+        if (existingBooking.userId !== userId) {
+          throw new AppError(403, "You cannot cancel this booking");
+        }
+
+        throw new AppError(409, "Booking cannot be cancelled");
+      }
+
+      const [event] = await tx.event.updateManyAndReturn({
+        where: {
+          id: booking.eventId,
+          dateTime: {
+            gt: new Date(),
+          },
+          seatsAvailable: {
+            lte: 2147483647 - booking.tickets,
+          },
+        },
+        data: {
+          seatsAvailable: {
+            increment: booking.tickets,
+          },
+        },
+      });
+
+      if (!event || event.dateTime <= new Date()) {
+        throw new AppError(409, "Event cannot accept returned seats");
+      }
+
+      return booking;
+    },
+    {
+      isolationLevel: "ReadCommitted",
+    },
+  );
+}
+
