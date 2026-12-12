@@ -1,4 +1,4 @@
-import { createEvent,getUpcomingEvents } from "../services/event.service.js";
+import { createEvent,getUpcomingEvents,searchEvents } from "../services/event.service.js";
 
 export async function addEvent(req, res, next) {
 
@@ -23,6 +23,24 @@ export async function getEvents(req, res, next) {
     try {
 
         const events = await getUpcomingEvents();
+
+        return res.status(200).json({
+            events
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+}
+
+export async function search(req, res, next) {
+
+    try {
+
+        const events = await searchEvents(req.query);
 
         return res.status(200).json({
             events
