@@ -77,4 +77,22 @@ describe("POST /api/events", () => {
 
     });
 
+    it("should reject an invalid JWT", async () => {
+
+        const response = await request(app)
+            .post("/api/events")
+            .set("Authorization", "Bearer invalid-token")
+            .send(eventData);
+
+        expect(response.status).toBe(401);
+
+        const event = await prisma.event.findUnique({
+            where: {
+                eventCode: eventData.eventCode
+            }
+        });
+
+        expect(event).toBeNull();
+
+    });
 });
