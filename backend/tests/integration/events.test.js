@@ -208,5 +208,175 @@ describe("POST /api/events", () => {
     );
 
 });
+
+it.each([
+    [{ eventCode: undefined }, "Invalid event code"],
+    [{ eventCode: 123 }, "Invalid event code"],
+    [{ eventCode: "   " }, "Invalid event code"],
+
+    [{ name: undefined }, "Invalid event name"],
+    [{ name: 123 }, "Invalid event name"],
+
+    [{ venue: "" }, "Invalid venue"],
+    [{ venue: undefined }, "Invalid venue"],
+    [{ venue: "   " }, "Invalid venue"],
+    [{ venue: 123 }, "Invalid venue"],
+
+    [{ category: "" }, "Invalid event category"],
+    [{ category: undefined }, "Invalid event category"],
+    [{ category: "   " }, "Invalid event category"],
+
+    [{ dateTime: "invalid-date" }, "Invalid event date"],
+    [{ dateTime: undefined }, "Invalid event date"],
+    [{ dateTime: "2027-02-30T10:00:00Z" }, "Invalid event date"],
+
+    [{ ticketPrice: -100 }, "Invalid ticket price"],
+    [{ ticketPrice: 100.5 }, "Invalid ticket price"],
+    [{ ticketPrice: undefined }, "Invalid ticket price"],
+    [{ ticketPrice: "500" }, "Invalid ticket price"],
+    [{ ticketPrice: 2147483648 }, "Invalid ticket price"],
+
+    [{ seatsAvailable: -10 }, "Invalid available seats"],
+    [{ seatsAvailable: undefined }, "Invalid available seats"],
+    [{ seatsAvailable: 1.5 }, "Invalid available seats"],
+    [{ seatsAvailable: "100" }, "Invalid available seats"],
+    [{ seatsAvailable: 2147483648 }, "Invalid available seats"]
+
+])("should reject invalid event data %j",
+    async (overrides, message) => {
+
+        await expectInvalidEvent(overrides, message);
+
+    }
+);
+
+it("should reject a duplicate event code", async () => {
+
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    await prisma.event.create({
+        data: {
+            ...eventData,
+            dateTime: new Date(eventData.dateTime)
+        }
+    });
+
+    const response = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+            ...eventData,
+            name: "Another Event"
+        });
+
+    expect(response.status).toBe(409);
+
+    expect(response.body.message)
+        .toBe("Event code already exists");
+
+    const count = await prisma.event.count({
+        where: {
+            eventCode: eventData.eventCode
+        }
+    });
+
+    expect(count).toBe(1);
+
+});
+
+it("should prevent concurrent creation of duplicate event codes",
+    async () => {
+
+        const { token } = await createAuthenticatedUser("ADMIN");
+
+        const responses = await Promise.all([
+
+            request(app)
+                .post("/api/events")
+                .set("Authorization", `Bearer ${token}`)
+                .send(eventData),
+
+            request(app)
+                .post("/api/events")
+                .set("Authorization", `Bearer ${token}`)
+                .send(eventData)
+
+        ]);
+
+        const statuses = responses
+            .map(response => response.status)
+            .sort((a, b) => a - b);
+
+        expect(statuses).toEqual([201, 409]);
+
+        const count = await prisma.event.count({
+            where: {
+                eventCode: eventData.eventCode
+            }
+        });
+
+        expect(count).toBe(1);
+
+    }
+);
+
+it.each([
+    ["zero available seats", { seatsAvailable: 0 }],
+    ["zero ticket price", { ticketPrice: 0 }]
+])("should allow an event with %s",
+    async (_, overrides) => {
+
+        const { token } = await createAuthenticatedUser("ADMIN");
+
+        const response = await request(app)
+            .post("/api/events")
+            .set("Authorization", `Bearer ${token}`)
+            .send({
+                ...eventData,
+                ...overrides
+            });
+
+        expect(response.status).toBe(201);
+
+        expect(response.body.event)
+            .toMatchObject(overrides);
+
+    }
+);
+
+it("should reject an expired JWT", async () => {
+
+    const { user } = await createAuthenticatedUser("ADMIN");
+
+    const expiredToken = jwt.sign(
+        {
+            sub: String(user.id),
+            role: user.role
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: -1,
+            algorithm: "HS256"
+        }
+    );
+
+    const response = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${expiredToken}`)
+        .send(eventData);
+
+    expect(response.status).toBe(401);
+
+    const event = await prisma.event.findUnique({
+        where: {
+            eventCode: eventData.eventCode
+        }
+    });
+
+    expect(event).toBeNull();
+
+});
+
+
 });
 
