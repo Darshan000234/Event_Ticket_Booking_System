@@ -14,7 +14,7 @@
     "db:generate": "prisma generate --config prisma.config.ts",
     "db:migrate": "prisma migrate dev --config prisma.config.ts",
     "db:migrate:test": "cross-env NODE_ENV=test prisma migrate deploy --config prisma.config.ts"
-},
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -33,6 +33,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
     "cross-env": "^10.1.0",
+    "dotenv-cli": "^11.1.0",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
