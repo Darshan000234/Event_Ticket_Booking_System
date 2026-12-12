@@ -87,6 +87,12 @@ function validateEventData(eventData) {
 
 }
 
+export async function getUpcomingEvents() {
+
+    return prisma.event.findMany();
+
+}
+
 export async function createEvent(eventData) {
 
     validateEventData(eventData);
