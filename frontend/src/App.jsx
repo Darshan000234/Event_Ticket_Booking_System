@@ -4,7 +4,10 @@ import AppLayout from "./components/layout/AppLayout";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
+import GuestRoute from "./routes/GuestRoute";
 
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
 function App() {
@@ -13,29 +16,11 @@ function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/events" replace />} />
 
-        <Route
-          path="login"
-          element={
-            <PlaceholderPage
-              title="Sign in"
-              description="Access your account to discover events and manage your bookings."
-              feature="Welcome to Evently"
-              message="The sign-in form will be implemented in the authentication phase."
-            />
-          }
-        />
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<LoginPage />} />
 
-        <Route
-          path="register"
-          element={
-            <PlaceholderPage
-              title="Create an account"
-              description="Join Evently and discover your next experience."
-              feature="Registration"
-              message="The registration form will be implemented in the authentication phase."
-            />
-          }
-        />
+          <Route path="register" element={<RegisterPage />} />
+        </Route>
 
         <Route element={<ProtectedRoute />}>
           <Route
@@ -98,8 +83,8 @@ function App() {
                 className="
                                     mt-6 inline-flex rounded-lg
                                     bg-brand-600 px-5 py-3
-                                    text-sm font-semibold text-white
-                                    hover:bg-brand-700
+                                    text-sm font-semibold
+                                    text-white hover:bg-brand-700
                                 "
               >
                 Back to home
