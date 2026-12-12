@@ -1,0 +1,1109 @@
+I checked your original **Incubyte Event Ticket Booking System assessment PDF**. The stack you have chosen is suitable for every requirement.
+
+I recommend setting up the infrastructure first and committing it **before implementing any registration, authentication, event or booking functionality**. After that, start your Red-Green-Refactor cycles.
+
+# **1. Technology stack**
+
+| Component        | Technology                     | Purpose                             |
+| ---------------- | ------------------------------ | ----------------------------------- |
+| Frontend         | React + Vite                   | Single-page application             |
+| Styling          | Tailwind CSS v4                | Responsive UI                       |
+| Navigation       | React Router                   | Client-side routing                 |
+| HTTP client      | Axios                          | API communication                   |
+| Backend          | Node.js + Express              | REST APIs                           |
+| Database         | PostgreSQL                     | Persistent storage                  |
+| ORM              | Prisma 7                       | Database operations and migrations  |
+| Authentication   | jsonwebtoken                   | JWT authentication                  |
+| Password hashing | bcrypt                         | Secure password storage             |
+| Backend testing  | Vitest + Supertest             | Unit and API integration testing    |
+| Frontend testing | Vitest + React Testing Library | Component and behaviour testing     |
+| Version control  | Git + GitHub                   | TDD commit history                  |
+| CI/CD            | GitHub Actions                 | Automated testing before deployment |
+
+### **What the assessment explicitly requires**
+
+The assessment requires React, HTML5, CSS3, Tailwind, a persistent database, token-based authentication, REST APIs, TDD, SOLID principles and meaningful testing. It also requires a test report and AI usage documentation.&#x20;
+
+Event Ticket Booking System Incubyte Assessment.pdf
+
+Event Ticket Booking System Incubyte Assessment.pdf
+
+
+
+Prisma, Vite, Axios, Vitest and Supertest are my recommended technology choices, not mandatory requirements.
+
+**Why Vitest instead of Jest?** You have already been learning Jest, and you can continue using that knowledge. Vitest has a very similar testing API (`test`, `describe`, `expect`, `beforeEach`, `afterEach`) and works well with Vite and modern ES modules. Using it for both frontend and backend avoids maintaining two testing frameworks.
+
+# **2. Create the project**
+
+Open your terminal:
+
+```
+mkdir event-ticket-booking-system
+cd event-ticket-booking-system
+git init
+mkdir backend
+npm create vite@latest frontend -- --template react
+mkdir prompts
+```
+
+Use a single Git repository containing both the frontend and backend.
+
+The assessment specifically requires a fresh repository whose first commit is dated after you received the assessment.&#x20;
+
+Event Ticket Booking System Incubyte Assessment.pdf
+
+
+
+# **3. Recommended final folder structure**
+
+This is the structure you should gradually reach. You do not need to create every file immediately.
+
+```
+event-ticket-booking-system/
+│
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.js
+│   │
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── database.js
+│   │   ├── routes/
+│   │   │   ├── auth.routes.js
+│   │   │   ├── event.routes.js
+│   │   │   └── booking.routes.js
+│   │   ├── controllers/
+│   │   │   ├── auth.controller.js
+│   │   │   ├── event.controller.js
+│   │   │   └── booking.controller.js
+│   │   ├── services/
+│   │   │   ├── auth.service.js
+│   │   │   ├── event.service.js
+│   │   │   └── booking.service.js
+│   │   ├── repositories/
+│   │   │   ├── user.repository.js
+│   │   │   ├── event.repository.js
+│   │   │   └── booking.repository.js
+│   │   ├── validators/
+│   │   ├── middlewares/
+│   │   ├── errors/
+│   │   ├── utils/
+│   │   ├── generated/
+│   │   ├── app.js
+│   │   └── server.js
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   ├── integration/
+│   │   ├── helpers/
+│   │   └── setup.js
+│   │
+│   ├── .env
+│   ├── .env.test
+│   ├── .env.example
+│   ├── .env.test.example
+│   ├── prisma.config.ts
+│   ├── vitest.config.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── hooks/
+│   │   ├── context/
+│   │   ├── layouts/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   ├── tests/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── .env.example
+│   ├── vite.config.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── prompts/
+├── screenshots/
+├── .gitignore
+└── README.md
+```
+
+Do not create empty service classes, repositories and controllers just to complete this folder structure. Introduce them during TDD when required.
+
+# **4. Backend installation**
+
+From the root folder:
+
+```
+cd backend
+npm init -y
+npm pkg set type=module
+```
+
+### **Install production dependencies**
+
+```
+npm i express cors dotenv bcrypt jsonwebtoken
+```
+
+Install Prisma 7 and its PostgreSQL driver:
+
+```
+npm i @prisma/client@7 @prisma/adapter-pg@7 pg
+npm i tsx
+```
+
+### **Install development dependencies**
+
+```
+npm i -D prisma@7 typescript
+npm i -D vitest supertest @vitest/coverage-v8
+npm i -D cross-env
+```
+
+| Package               | Purpose                                                  |
+| --------------------- | -------------------------------------------------------- |
+| `express`             | Backend HTTP framework                                   |
+| `cors`                | Allow frontend requests                                  |
+| `dotenv`              | Environment variable configuration                       |
+| `bcrypt`              | Password hashing                                         |
+| `jsonwebtoken`        | JWT generation and verification                          |
+| `@prisma/client`      | Database queries                                         |
+| `@prisma/adapter-pg`  | Prisma PostgreSQL adapter                                |
+| `pg`                  | PostgreSQL driver                                        |
+| `prisma`              | Schema management and migrations                         |
+| `tsx`                 | Run JavaScript with Prisma's generated TypeScript client |
+| `vitest`              | Testing framework                                        |
+| `supertest`           | API endpoint testing                                     |
+| `@vitest/coverage-v8` | Coverage report generation                               |
+| `cross-env`           | Cross-platform environment variables in npm scripts      |
+
+Prisma 7 requires a database driver adapter and uses a generated client with an explicit output location.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.prisma.io\&sz=32)
+
+Prisma Documentation+1
+
+
+
+You can continue writing your application in JavaScript. TypeScript is included here to support Prisma's modern tooling.
+
+You do not need Nodemon because `tsx watch` provides automatic restarts.
+
+### **Configure package.json**
+
+Replace only the `scripts` section:
+
+```
+"scripts": {
+    "dev": "tsx watch src/server.js",
+    "start": "tsx src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:coverage": "vitest run --coverage",
+    "db:generate": "prisma generate --config prisma.config.ts",
+    "db:migrate": "prisma migrate dev --config prisma.config.ts",
+    "db:migrate:test": "cross-env NODE_ENV=test prisma migrate deploy --config prisma.config.ts"
+}
+```
+
+Keep the dependencies and devDependencies that npm generated.
+
+# **5. Set up the PostgreSQL databases**
+
+Create two databases:
+
+**event_dev**
+
+Development database
+
+Used by the application during development.
+
+**event_test**
+
+Isolated testing database
+
+Used by automated integration tests.
+
+Both databases can run on the same PostgreSQL server. You don't need two PostgreSQL instances.
+
+If PostgreSQL is installed locally, open pgAdmin's Query Tool or use `psql` and execute:
+
+```
+CREATE DATABASE event_dev;
+CREATE DATABASE event_test;
+```
+
+Alternatively, if you prefer Docker and don't already have PostgreSQL running:
+
+```
+docker run --name event-postgres -e POSTGRES_PASSWORD=localpassword -e POSTGRES_DB=event_dev -p 127.0.0.1:5432:5432 -v event_pgdata:/var/lib/postgresql/data -d postgres:17
+```
+
+Create the second database:
+
+```
+docker exec event-postgres createdb -U postgres event_test
+```
+
+Choose either the local installation or Docker, not both.
+
+### **backend/.env**
+
+```
+NODE_ENV=development
+PORT=5000
+
+DATABASE_URL="postgresql://postgres:localpassword@localhost:5432/event_dev?schema=public"
+
+JWT_SECRET=replace_with_your_development_secret
+JWT_EXPIRES_IN=1d
+
+CLIENT_URL=http://localhost:5173
+```
+
+### **backend/.env.test**
+
+```
+NODE_ENV=test
+PORT=5001
+
+DATABASE_URL="postgresql://postgres:localpassword@localhost:5432/event_test?schema=public"
+
+JWT_SECRET=local_test_secret
+JWT_EXPIRES_IN=1d
+
+CLIENT_URL=http://localhost:5173
+```
+
+Replace the PostgreSQL password with your own if using an existing installation.
+
+### **backend/.env.example**
+
+```
+NODE_ENV=development
+PORT=5000
+DATABASE_URL=
+JWT_SECRET=
+JWT_EXPIRES_IN=1d
+CLIENT_URL=http://localhost:5173
+```
+
+Also create `.env.test.example` documenting the test database configuration without real credentials.
+
+**Never use your production database for automated testing.**
+
+# **6. Configure Prisma 7**
+
+Create the following directories:
+
+```
+backend/
+├── prisma/
+├── src/
+│   └── config/
+└── tests/
+    ├── helpers/
+    ├── unit/
+    └── integration/
+```
+
+### **tests/helpers/test-env.js**
+
+This function prevents test scripts from accidentally connecting to your regular development database.
+
+```
+import dotenv from "dotenv";
+
+export function loadTestEnv() {
+    const result = dotenv.config({
+        path: ".env.test",
+        override: true
+    });
+
+    if (result.error || !result.parsed?.DATABASE_URL) {
+        throw new Error("Test database configuration is missing");
+    }
+
+    const databaseUrl = new URL(process.env.DATABASE_URL);
+
+    const isLocal = [
+        "localhost",
+        "127.0.0.1"
+    ].includes(databaseUrl.hostname);
+
+    if (!isLocal || databaseUrl.pathname !== "/event_test") {
+        throw new Error(
+            "Tests must use the isolated local event_test database"
+        );
+    }
+
+    process.env.NODE_ENV = "test";
+}
+```
+
+This is intentionally restricted to a local test database. A hosted test database would require an explicit change to the safety guard.
+
+### **backend/prisma.config.ts**
+
+```
+import dotenv from "dotenv";
+import { defineConfig, env } from "prisma/config";
+import { loadTestEnv } from "./tests/helpers/test-env.js";
+
+if (process.env.NODE_ENV === "test") {
+    loadTestEnv();
+} else {
+    dotenv.config();
+}
+
+export default defineConfig({
+    schema: "prisma/schema.prisma",
+
+    migrations: {
+        path: "prisma/migrations"
+    },
+
+    datasource: {
+        url: env("DATABASE_URL")
+    }
+});
+```
+
+This follows Prisma 7's configuration approach, where the connection URL is defined outside `schema.prisma`.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.prisma.io\&sz=32)
+
+Prisma Documentation
+
+
+
+### **backend/prisma/schema.prisma**
+
+Initially, create only the schema configuration:
+
+```
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+```
+
+When you begin the registration behaviour that requires persistence, introduce the first model.
+
+For reference, a reasonable starting model would be:
+
+```
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+```
+
+This is a suggested schema, not an explicit assessment requirement. You can extend it based on your registration specification.
+
+After introducing the model, run:
+
+```
+npm run db:migrate -- --name create_user
+npm run db:generate
+npm run db:migrate:test
+```
+
+These commands will create the migration, generate Prisma Client and apply the same migration to the test database.
+
+Do not generate all Event and Booking models merely to finish the setup. Introduce them as you develop those modules.
+
+### **src/config/database.js**
+
+Create this file once your first Prisma model and generated client exist.
+
+```
+import { PrismaClient } from "../generated/prisma/client.ts";
+import { PrismaPg } from "@prisma/adapter-pg";
+
+const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL
+});
+
+const prisma = new PrismaClient({
+    adapter
+});
+
+export default prisma;
+```
+
+Your database configuration must be loaded before this module is imported.
+
+# **7. Create the Express application**
+
+Separate `app.js` and `server.js`. This is particularly important when using Supertest.
+
+### **backend/src/app.js**
+
+```
+import express from "express";
+import cors from "cors";
+
+const app = express();
+
+app.use(cors({
+    origin: process.env.CLIENT_URL
+}));
+
+app.use(express.json());
+
+export default app;
+```
+
+Do not create any assessment endpoints yet.
+
+### **backend/src/server.js**
+
+```
+import "dotenv/config";
+import app from "./app.js";
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+```
+
+### **Why separate these files?**
+
+**server.js**
+
+Normal application execution
+
+**Supertest**
+
+Automated testing
+
+**app.js**
+
+Express application and middleware
+
+Supertest imports the Express application without requiring you to manually start the server on port 5000.
+
+# **8. Configure backend testing**
+
+### **backend/vitest.config.js**
+
+```
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+    test: {
+        environment: "node",
+        globals: true,
+
+        include: ["tests/**/*.test.js"],
+
+        setupFiles: ["./tests/setup.js"],
+
+        fileParallelism: false,
+
+        coverage: {
+            provider: "v8",
+            include: ["src/**/*.js"],
+            exclude: [
+                "src/generated/**",
+                "src/server.js"
+            ],
+            reporter: ["text", "html", "lcov"]
+        }
+    }
+});
+```
+
+### **Understanding the configuration**
+
+| Configuration            | Purpose                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| `environment: "node"`    | Run tests in a Node.js environment                      |
+| `globals: true`          | Use `test`, `expect`, `describe` without importing them |
+| `include`                | Find your test files                                    |
+| `setupFiles`             | Load test configuration before tests                    |
+| `fileParallelism: false` | Avoid conflicts between test files sharing a database   |
+| `coverage`               | Generate the coverage report                            |
+
+### **backend/tests/setup.js**
+
+```
+import { loadTestEnv } from "./helpers/test-env.js";
+
+loadTestEnv();
+```
+
+This loads the isolated test environment before your test files execute.
+
+### **Verify your testing infrastructure**
+
+Create `backend/tests/integration/setup.test.js`:
+
+```
+import request from "supertest";
+import app from "../../src/app.js";
+
+test("Express application is accessible", async () => {
+    const response = await request(app)
+        .get("/non-existent-route");
+
+    expect(response.status).toBe(404);
+});
+```
+
+Run:
+
+```
+npm test
+```
+
+Expected result:
+
+✓ tests/integration/setup.test.js
+
+✓ Express application is accessible
+
+Test Files: 1 passed
+
+Tests: 1 passed
+
+This is an infrastructure smoke test, not the first TDD feature test.
+
+### **Database cleanup — add when required**
+
+When you start testing user persistence, introduce cleanup inside your database-dependent integration tests:
+
+```
+import prisma from "../../src/config/database.js";
+
+beforeEach(async () => {
+    await prisma.user.deleteMany();
+});
+
+afterAll(async () => {
+    await prisma.$disconnect();
+});
+```
+
+Do not put this in the global setup file because your pure unit tests should not need to connect to PostgreSQL.
+
+As you introduce related database models, update the cleanup order to respect foreign-key constraints.
+
+# **9. Frontend installation**
+
+Go to the frontend directory:
+
+```
+cd ../frontend
+npm install
+```
+
+### **Install dependencies**
+
+```
+npm i axios react-router-dom
+npm i tailwindcss@4 @tailwindcss/vite@4
+```
+
+### **Install testing dependencies**
+
+```
+npm i -D vitest jsdom @vitest/coverage-v8
+npm i -D @testing-library/react @testing-library/dom
+npm i -D @testing-library/jest-dom
+npm i -D @testing-library/user-event
+```
+
+| Package               | Purpose                       |
+| --------------------- | ----------------------------- |
+| Axios                 | Backend API requests          |
+| React Router          | SPA navigation                |
+| Tailwind CSS          | Styling                       |
+| Vitest                | Running tests                 |
+| jsdom                 | Simulated browser environment |
+| React Testing Library | Testing React components      |
+| jest-dom              | Additional DOM assertions     |
+| user-event            | Simulating user interactions  |
+
+# **10. Configure Tailwind CSS v4 and frontend testing**
+
+### **frontend/vite.config.js**
+
+```
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+    plugins: [
+        react(),
+        tailwindcss()
+    ],
+
+    test: {
+        globals: true,
+        environment: "jsdom",
+        setupFiles: ["./src/tests/setup.js"],
+
+        coverage: {
+            provider: "v8",
+            include: ["src/**/*.{js,jsx}"],
+            exclude: [
+                "src/tests/**",
+                "src/main.jsx"
+            ],
+            reporter: ["text", "html", "lcov"]
+        }
+    }
+});
+```
+
+### **frontend/src/index.css**
+
+Remove the default Vite CSS and add:
+
+```
+@import "tailwindcss";
+```
+
+That is all you need for the basic Tailwind v4 setup.
+
+You do not need `tailwind.config.js`, `postcss.config.js` or `npx tailwindcss init -p` for this integration. Those are commonly associated with older Tailwind setup instructions.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://tailwindcss.com\&sz=32)
+
+Tailwind CSS
+
+
+
+### **frontend/src/tests/setup.js**
+
+```
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+
+afterEach(() => {
+    cleanup();
+});
+```
+
+### **frontend/package.json**
+
+Keep the generated dependencies and update the scripts:
+
+```
+"scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+}
+```
+
+# **11. Configure the basic React application**
+
+### **frontend/src/App.jsx**
+
+```
+function App() {
+    return (
+        <main className="min-h-screen bg-slate-100
+                         flex items-center justify-center">
+
+            <h1 className="text-3xl font-bold text-slate-900">
+                Event Ticket Booking System
+            </h1>
+
+        </main>
+    );
+}
+
+export default App;
+```
+
+This is only a placeholder to verify your frontend setup.
+
+### **frontend/src/main.jsx**
+
+```
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+
+import App from "./App.jsx";
+import "./index.css";
+
+createRoot(document.getElementById("root")).render(
+    <StrictMode>
+        <BrowserRouter>
+            <App />
+        </BrowserRouter>
+    </StrictMode>
+);
+```
+
+### **frontend/.env**
+
+```
+VITE_API_URL=http://localhost:5000/api
+```
+
+### **frontend/.env.example**
+
+```
+VITE_API_URL=http://localhost:5000/api
+```
+
+Remember that Vite's `VITE_` environment variables are publicly accessible in the browser. Never store JWT secrets or database credentials in them.
+
+### **Frontend smoke test**
+
+Create `frontend/src/tests/App.test.jsx`:
+
+```
+import { render, screen } from "@testing-library/react";
+import App from "../App";
+
+test("renders application heading", () => {
+    render(<App />);
+
+    expect(
+        screen.getByRole("heading", {
+            name: "Event Ticket Booking System"
+        })
+    ).toBeInTheDocument();
+});
+```
+
+Run:
+
+```
+npm test
+npm run dev
+```
+
+The application should look approximately like this:
+
+localhost:5173
+
+# **Event Ticket Booking System**
+
+# **12. Root .gitignore**
+
+Create `.gitignore` in the root directory.
+
+```
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Generated Prisma client
+/backend/src/generated/
+
+# Build files
+dist/
+build/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db
+```
+
+Do not ignore the following:
+
+- `package-lock.json`
+- Prisma migrations
+- Test files
+- `prompts/`
+- README.md
+- Final test reports
+
+These are necessary for reproducibility or assessment submission.
+
+# **13. Understand the backend architecture**
+
+**Routes**
+
+POST /api/auth/register
+
+URL and HTTP method mapping
+
+**Middleware**
+
+authenticate, authorize
+
+Cross-cutting concerns
+
+**Controller**
+
+register()
+
+HTTP request and response handling
+
+**Service**
+
+registerUser()
+
+Business logic and orchestration
+
+**Repository**
+
+createUser()
+
+Database persistence
+
+**PostgreSQL**
+
+Prisma Client
+
+Persistent storage
+
+Create these layers incrementally as your tests demand them.
+
+Do not introduce classes at this stage. The initial setup is about establishing the development and testing environment.
+
+# **14. All required API endpoints from the assessment**
+
+I extracted these directly from the assessment PDF.&#x20;
+
+Event Ticket Booking System Incubyte Assessment.pdf
+
+
+
+| Method | Endpoint                    | Access        |
+| ------ | --------------------------- | ------------- |
+| POST   | `/api/auth/register`        | Public        |
+| POST   | `/api/auth/login`           | Public        |
+| POST   | `/api/events`               | Admin         |
+| GET    | `/api/events`               | Authenticated |
+| GET    | `/api/events/search`        | Authenticated |
+| PUT    | `/api/events/:id`           | Admin         |
+| DELETE | `/api/events/:id`           | Admin         |
+| POST   | `/api/events/:id/book`      | Authenticated |
+| POST   | `/api/events/:id/add-seats` | Admin         |
+| GET    | `/api/bookings/me`          | Authenticated |
+| POST   | `/api/bookings/:id/cancel`  | Booking owner |
+
+There are **11 required API endpoints**.
+
+You do not need refresh tokens, Google OAuth, Redis, BullMQ, Socket.IO or microservices for these requirements.
+
+# **15. Commit your initial setup**
+
+Return to your root directory.
+
+```
+cd ..
+git status
+git add .
+```
+
+Commit:
+
+```
+git commit -m "chore: initialize frontend backend and testing infrastructure" -m "Used ChatGPT to assist with initial project setup and testing configuration." -m "Co-authored-by: ChatGPT <AI@users.noreply.github.com>"
+```
+
+Incubyte explicitly requires AI co-authorship for commits where AI assistance was used.
+
+It also requires a `prompts/` folder containing the complete AI conversations used during the assessment, in their original exported format or as permitted share links. Do not summarize these conversations.&#x20;
+
+Event Ticket Booking System Incubyte Assessment.pdf
+
+
+
+# **16. Development order after setup**
+
+I recommend completing the application in this order.
+
+## **Assessment development checklist**
+
+0/40
+
+**Phase 1 — Initial infrastructure**
+
+Create Git repository
+
+Configure Express and environment variables
+
+Configure PostgreSQL development and test databases
+
+Configure Prisma
+
+Configure backend automated testing
+
+Configure React and Tailwind
+
+Configure frontend automated testing
+
+Verify setup and commit
+
+**Phase 2 — Authentication**
+
+Registration with TDD
+
+Login with TDD
+
+JWT authentication middleware
+
+Admin authorization middleware
+
+Authentication module SOLID review
+
+**Phase 3 — Event management**
+
+Create event
+
+List upcoming events
+
+Search and filter events
+
+Update event
+
+Delete event
+
+Add seats
+
+Event module SOLID review
+
+**Phase 4 — Booking management**
+
+Book tickets
+
+View personal bookings
+
+Cancel booking
+
+Prevent double cancellation
+
+Verify database transactions and concurrent booking behaviour
+
+Booking module SOLID review
+
+**Phase 5 — Frontend**
+
+Registration and login
+
+Event dashboard
+
+Search and filtering
+
+Booking interface
+
+My bookings page
+
+Admin dashboard
+
+Frontend component tests
+
+**Phase 6 — Final submission**
+
+Final SOLID and architecture review
+
+Run complete test suite
+
+Generate test report and coverage
+
+Configure CI/CD
+
+Deploy application
+
+Complete README and screenshots
+
+Include AI conversation history
+
+# **17. Commands you will use frequently**
+
+| Command                    | Purpose                              |
+| -------------------------- | ------------------------------------ |
+| `npm run dev`              | Start development server             |
+| `npm test`                 | Run all tests once                   |
+| `npm run test:watch`       | Automatically rerun tests on changes |
+| `npm run test:unit`        | Backend unit tests only              |
+| `npm run test:integration` | Backend integration tests only       |
+| `npm run test:coverage`    | Generate coverage report             |
+| `npm run db:migrate`       | Create development migration         |
+| `npm run db:migrate:test`  | Apply migrations to test database    |
+| `npm run db:generate`      | Regenerate Prisma Client             |
+
+For the required final test report, you can also generate a JUnit XML report from each application directory:
+
+```
+mkdir reports
+npm test -- --reporter=junit --outputFile=reports/test-results.xml
+```
+
+The HTML coverage report can be opened from `coverage/index.html`.
+
+# **18. What you should implement right now**
+
+Only complete the setup:
+
+```
+Express application
+PostgreSQL databases
+Prisma configuration
+Testing infrastructure
+React + Vite
+Tailwind CSS
+Git repository
+```
+
+Do not implement registration, JWT middleware, centralized error handling, custom error classes or business logic before beginning the relevant TDD cycles.
+
+Your next feature commit should be something like:
+
+```
+test(red): reject registration with invalid email
+```
+
+**Important decisions and limitations:** I selected JavaScript, ES modules, Prisma 7, Tailwind v4 and Vitest for this setup. Vitest is a deliberate alternative to Jest, not an Incubyte requirement. I have checked the assessment and relevant framework documentation, but I have not executed these installation commands in your local environment.
+
+The goal is to establish a clean, repeatable foundation so that once you start implementing features, your attention stays on TDD, business correctness and incremental software design rather than configuration problems.

@@ -1,0 +1,438 @@
+structure of project 
+
+
+**No, you should not create the complete folder and file structure before your first commit.** That structure represents the expected final architecture, not your starting point.
+
+For Incubyte, your Git history should demonstrate how the application and its design evolved through TDD. Creating dozens of empty controllers, services and repositories beforehand provides no meaningful benefit.
+
+## **1. What each backend file and folder should contain**
+
+### **Application entry points**
+
+| File                     | Responsibility                                             |
+| ------------------------ | ---------------------------------------------------------- |
+| `src/app.js`             | Initialize Express, configure middleware and mount routes. |
+| `src/server.js`          | Load environment variables and start the HTTP server.      |
+| `src/config/database.js` | Initialize Prisma Client and the PostgreSQL adapter.       |
+
+Separating `app.js` and `server.js` allows Supertest to test your Express application without manually starting the server.
+
+### **Routes, controllers, services and repositories**
+
+**auth.routes.js**
+
+router.post("/register", register)
+
+Defines which controller handles an endpoint.
+
+**auth.controller.js**
+
+register(req, res)
+
+Extracts request data, calls the service and returns an HTTP response.
+
+**auth.service.js**
+
+registerUser(userData)
+
+Implements registration business logic.
+
+**user.repository.js**
+
+createUser(userData)
+
+Performs database operations.
+
+**PostgreSQL**
+
+User table
+
+Persists the data and enforces database constraints.
+
+| File                    | Functions it may eventually contain                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `auth.routes.js`        | Registration and login route definitions                                                         |
+| `event.routes.js`       | Event CRUD, search, booking and add-seats route definitions                                      |
+| `booking.routes.js`     | Personal bookings and cancellation route definitions                                             |
+| `auth.controller.js`    | `register()`, `login()`                                                                          |
+| `event.controller.js`   | `createEvent()`, `getEvents()`, `searchEvents()`, `updateEvent()`, `deleteEvent()`, `addSeats()` |
+| `booking.controller.js` | `bookTickets()`, `getMyBookings()`, `cancelBooking()`                                            |
+| `auth.service.js`       | Registration and login business logic                                                            |
+| `event.service.js`      | Event management business rules                                                                  |
+| `booking.service.js`    | Ticket booking, seat availability and cancellation business rules                                |
+| `user.repository.js`    | Create users, find users by email or ID                                                          |
+| `event.repository.js`   | Event persistence and database queries                                                           |
+| `booking.repository.js` | Booking persistence and transaction-related operations                                           |
+
+These function names and file boundaries are recommendations. You can adjust them as the design evolves.
+
+### **Other backend folders**
+
+| Folder         | What it should contain                                                    |
+| -------------- | ------------------------------------------------------------------------- |
+| `validators/`  | Email, password, event data and ticket quantity validation                |
+| `middlewares/` | JWT authentication, role authorization and centralized error handling     |
+| `errors/`      | Custom errors such as `ValidationError`, `ConflictError`, `NotFoundError` |
+| `utils/`       | Shared utilities such as password hashing and JWT helpers                 |
+| `generated/`   | Automatically generated Prisma Client code                                |
+
+**Do not manually write anything inside&#x20;**`generated/`**.** Prisma generates its contents.
+
+### **Prisma files**
+
+| File/folder        | Responsibility                                                                   |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `schema.prisma`    | Database models, relationships, enums, indexes and constraints                   |
+| `migrations/`      | Version-controlled database schema changes                                       |
+| `seed.js`          | Initial data, such as an admin account and demonstration events                  |
+| `prisma.config.ts` | Prisma schema location, migration settings and database connection configuration |
+
+### **Testing files**
+
+| File/folder          | Responsibility                                                                |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `tests/unit/`        | Independent function and business logic tests                                 |
+| `tests/integration/` | API endpoint and database integration tests                                   |
+| `tests/helpers/`     | Test data factories, database cleanup functions and environment helpers       |
+| `tests/setup.js`     | Load test environment configuration                                           |
+| `vitest.config.js`   | Test discovery, execution environment, coverage and parallelism configuration |
+
+Your testing helpers can evolve into something like:
+
+```
+tests/
+├── unit/
+│   ├── auth.validator.test.js
+│   └── booking.validator.test.js
+├── integration/
+│   ├── auth.test.js
+│   ├── events.test.js
+│   └── bookings.test.js
+├── helpers/
+│   ├── test-env.js
+│   ├── database.helper.js
+│   ├── user.factory.js
+│   └── event.factory.js
+└── setup.js
+```
+
+Create these helpers only when tests actually require them.
+
+### **Environment and package files**
+
+| File                | Responsibility                              | Commit to Git? |
+| ------------------- | ------------------------------------------- | -------------- |
+| `.env`              | Development credentials and configuration   | No             |
+| `.env.test`         | Test database credentials and configuration | No             |
+| `.env.example`      | Development environment template            | Yes            |
+| `.env.test.example` | Testing environment template                | Yes            |
+| `package.json`      | Dependencies and npm scripts                | Yes            |
+| `package-lock.json` | Exact dependency versions                   | Yes            |
+
+## **2. What each frontend folder should contain**
+
+| Folder/file      | Responsibility                                                    |
+| ---------------- | ----------------------------------------------------------------- |
+| `public/`        | Static assets such as favicon                                     |
+| `components/`    | Reusable components: buttons, event cards, form inputs, modals    |
+| `pages/`         | Registration, login, dashboard, personal bookings and admin pages |
+| `services/`      | Axios configuration and backend API calls                         |
+| `hooks/`         | Reusable React hooks                                              |
+| `context/`       | Shared state such as authenticated user information               |
+| `layouts/`       | Common page layouts, navigation and headers                       |
+| `routes/`        | Protected routes and admin route guards                           |
+| `utils/`         | Date formatting, currency formatting and other helper functions   |
+| `tests/`         | React component and user interaction tests                        |
+| `App.jsx`        | Application-level component and route composition                 |
+| `main.jsx`       | React application entry point and providers                       |
+| `index.css`      | Tailwind import and global styles                                 |
+| `vite.config.js` | React, Tailwind, Vite and frontend testing configuration          |
+| `.env.example`   | API base URL configuration template                               |
+
+For example, your final pages folder might contain:
+
+```
+pages/
+├── Register.jsx
+├── Login.jsx
+├── Events.jsx
+├── MyBookings.jsx
+└── admin/
+    ├── AdminDashboard.jsx
+    └── ManageEvents.jsx
+```
+
+But you do not need to create them before starting frontend TDD.
+
+## **3. Root-level files**
+
+| File/folder                | Responsibility                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml` | Automatically install dependencies, run tests and verify builds                        |
+| `prompts/`                 | Complete AI conversation history required by Incubyte                                  |
+| `screenshots/`             | Screenshots of the completed application                                               |
+| `.gitignore`               | Prevent secrets, dependencies and generated files from entering Git                    |
+| `README.md`                | Project overview, setup instructions, architecture, testing and AI usage documentation |
+
+I would introduce CI early, once the test setup works. Screenshots should be added near the end.
+
+# **4. Should you create two databases before the first commit?**
+
+**Yes, I recommend creating two local databases during your initial setup.**
+
+However, you are confusing a development database with a production database.
+
+**event_dev**
+
+Development database
+
+Used while developing and manually testing the application.
+
+**event_test**
+
+Testing database
+
+Used exclusively for automated integration tests.
+
+**event_prod**
+
+Production database — configure during deployment
+
+Used by the deployed application.
+
+Initially, you need only:
+
+```
+CREATE DATABASE event_dev;
+CREATE DATABASE event_test;
+```
+
+You can create the production database when deploying the application.
+
+# **5. Should you create the complete Prisma schema before the first commit?**
+
+There are two different things here.
+
+| Task                                   | Before first commit? |
+| -------------------------------------- | -------------------- |
+| Create development database            | Yes                  |
+| Create testing database                | Yes                  |
+| Install Prisma                         | Yes                  |
+| Configure Prisma                       | Yes                  |
+| Create `schema.prisma` configuration   | Yes                  |
+| Design database relationships on paper | Recommended          |
+| Implement complete User model          | Optional             |
+| Implement complete Event model         | Not necessary        |
+| Implement complete Booking model       | Not necessary        |
+| Run all database migrations            | Not necessary        |
+
+You should understand your expected database relationships before starting.
+
+Preliminary database design — not the complete schema.
+
+Planning the schema is perfectly acceptable in TDD. TDD does not forbid thinking about architecture beforehand.
+
+However, you can implement the models and constraints incrementally as your behaviours require them.
+
+## **6. One Prisma schema for both databases**
+
+**You do not need to create two separate&#x20;**`schema.prisma`**&#x20;files.**
+
+**schema.prisma**
+
+Single source of truth
+
+**.env**
+
+event_dev
+
+**.env.test**
+
+event_test
+
+Same schema and migrations. Different database URLs and independent data.
+
+Whenever you make a database schema change:
+
+```
+npm run db:migrate -- --name create_user
+npm run db:generate
+npm run db:migrate:test
+```
+
+The first command creates and applies the migration to the development database. The last command applies the same migration to the testing database, assuming you configured the scripts as discussed earlier.
+
+This ensures your integration tests use the same database structure as your actual application.
+
+# **7. Exact folder structure before your first commit**
+
+This is all I would create initially.
+
+```
+event-ticket-booking-system/
+│
+├── backend/
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── src/
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
+│   │   ├── helpers/
+│   │   │   └── test-env.js
+│   │   ├── integration/
+│   │   │   └── setup.test.js
+│   │   └── setup.js
+│   ├── .env
+│   ├── .env.test
+│   ├── .env.example
+│   ├── .env.test.example
+│   ├── prisma.config.ts
+│   ├── vitest.config.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── tests/
+│   │   │   ├── setup.js
+│   │   │   └── App.test.jsx
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── index.html
+│   ├── eslint.config.js
+│   ├── vite.config.js
+│   ├── .env.example
+│   ├── package.json
+│   └── package-lock.json
+│
+├── prompts/
+├── .gitignore
+└── README.md
+```
+
+The empty `prompts/` directory will not be tracked by Git until you add a file to it.
+
+Notice that there are no controllers, services, repositories, custom errors or authentication middleware yet.
+
+# **8. First commit checklist**
+
+## **Initial setup**
+
+0/17 completed
+
+Initialize Git repository
+
+Install backend dependencies
+
+Install frontend dependencies
+
+Configure React and Tailwind CSS
+
+Create Express app.js and server.js
+
+Create development PostgreSQL database
+
+Create testing PostgreSQL database
+
+Configure environment variables
+
+Configure Prisma
+
+Configure backend Vitest and Supertest
+
+Configure frontend Vitest and React Testing Library
+
+Verify backend smoke test
+
+Verify frontend smoke test
+
+Verify frontend build
+
+Configure .gitignore
+
+Create initial README
+
+Record AI assistance
+
+Then commit:
+
+```
+git add .
+git commit -m "chore: initialize project and testing infrastructure" -m "Used ChatGPT for project setup guidance." -m "Co-authored-by: ChatGPT <AI@users.noreply.github.com>"
+```
+
+You can also split the infrastructure setup into several smaller commits. There is no requirement to complete all infrastructure in a single commit.
+
+# **9. How the folder structure evolves during TDD**
+
+**Initial setup**
+
+```
+src/
+├── app.js
+└── server.js
+```
+
+**Cycle 1 — Reject invalid registration email**
+
+Write the failing endpoint test. Then introduce:
+
+```
+src/
+├── routes/auth.routes.js
+├── controllers/auth.controller.js
+├── services/auth.service.js
+└── validators/auth.validator.js
+```
+
+**Cycle 2 — Reject invalid password**
+
+Extend existing validation and registration logic. No new architectural layer is necessary.
+
+**Cycle 3 — Successfully register a user**
+
+Introduce database persistence:
+
+```
+prisma/
+├── schema.prisma
+└── migrations/
+
+src/
+├── config/database.js
+└── repositories/user.repository.js
+```
+
+**Subsequent cycles — Error handling**
+
+When multiple error behaviours require a common solution:
+
+```
+src/
+├── errors/
+└── middlewares/error.middleware.js
+```
+
+**Authentication module refactoring**
+
+Review SOLID, dependency injection, coupling and duplication. Introduce classes only if they solve an actual design problem.
+
+# **10. Final recommendation**
+
+| Before starting TDD              | During TDD                          |
+| -------------------------------- | ----------------------------------- |
+| Install dependencies             | Implement API endpoints             |
+| Configure frameworks             | Create controllers                  |
+| Set up databases                 | Implement database models           |
+| Configure testing                | Create services and repositories    |
+| Understand requirements          | Implement validation                |
+| Plan basic architecture          | Implement authentication            |
+| Create environment configuration | Introduce custom errors             |
+| Verify infrastructure            | Refactor and introduce abstractions |
+
+Incubyte requires TDD, clean code, SOLID and meaningful Git history. It does not prescribe exactly when you must create your database schema or folders. The sequencing above is my recommended approach.
+
+**Remember: TDD does not mean zero upfront planning. It means writing tests before implementing the behaviours those tests verify.** Set up your infrastructure, understand your database design, and then let your application architecture evolve through implementation and refactoring.
