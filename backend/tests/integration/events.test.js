@@ -27,18 +27,28 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await prisma.event.deleteMany({
-    where: {
-      OR: [
-        { eventCode: eventData.eventCode },
-        { name: eventData.name },
-        {
-          eventCode: {
-            startsWith: `${eventData.eventCode}-`,
-          },
+  const eventFilter = {
+    OR: [
+      { eventCode: eventData.eventCode },
+      { name: eventData.name },
+      {
+        eventCode: {
+          startsWith: `${eventData.eventCode}-`,
         },
-      ],
+      },
+    ],
+  };
+
+  await prisma.booking.deleteMany({
+    where: {
+      event: {
+        is: eventFilter,
+      },
     },
+  });
+
+  await prisma.event.deleteMany({
+    where: eventFilter,
   });
 
   await prisma.user.deleteMany({
@@ -203,6 +213,12 @@ async function deleteEventAs(id, role = "ADMIN") {
     .set("Authorization", `Bearer ${token}`);
 }
 
+function bookTickets(eventId, token, tickets) {
+  return request(app)
+    .post(`/api/events/${eventId}/book`)
+    .set("Authorization", `Bearer ${token}`)
+    .send({ tickets });
+}
 describe("POST /api/events", () => {
   it("should reject unauthenticated event creation", async () => {
     const response = await request(app).post("/api/events").send(eventData);
@@ -923,28 +939,102 @@ describe("DELETE /api/events/:id", () => {
     },
   );
 
-  it("should return 404 when deleting a nonexistent event",
-    async () => {
+  it("should return 404 when deleting a nonexistent event", async () => {
+    const event = await createStoredEvent(
+      "deleted",
+      new Date(Date.now() + 86400000),
+    );
 
-        // Arrange
-        const event = await createStoredEvent(
-            "deleted",
-            new Date(Date.now() + 86400000)
-        );
+    await prisma.event.delete({
+      where: { id: event.id },
+    });
 
-        await prisma.event.delete({
-            where: { id: event.id }
-        });
+    const response = await deleteEventAs(event.id);
 
-        // Act
-        const response = await deleteEventAs(event.id);
+    expect(response.status).toBe(404);
 
-        // Assert
-        expect(response.status).toBe(404);
+    expect(response.body.message).toBe("Event not found");
+  });
+});
 
-        expect(response.body.message)
-            .toBe("Event not found");
+describe("POST /api/events/:id/book", () => {
+  it("should reject unauthenticated ticket booking", async () => {
+    const event = await createStoredEvent(
+      "booking",
+      new Date(Date.now() + 86400000),
+    );
 
-    }
-);
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .send({ tickets: 2 });
+
+    expect(response.status).toBe(401);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(event.seatsAvailable);
+
+    expect(
+      await prisma.booking.count({
+        where: { eventId: event.id },
+      }),
+    ).toBe(0);
+  });
+
+  it.each([
+    ["USER", 2],
+    ["ADMIN", 5],
+  ])("should allow a %s to book %i tickets", async (role, tickets) => {
+    const { user, token } = await createAuthenticatedUser(role);
+
+    const event = await createStoredEvent(
+      "booking",
+      new Date(Date.now() + 86400000),
+      {
+        seatsAvailable: 5,
+        ticketPrice: 50000,
+      },
+    );
+
+    const beforeBooking = Date.now();
+
+    const response = await bookTickets(event.id, token, tickets);
+
+    expect(response.status).toBe(201);
+
+    expect(response.body.booking).toMatchObject({
+      id: expect.any(Number),
+      userId: user.id,
+      eventId: event.id,
+      tickets,
+      totalPrice: String(50000 * tickets),
+      status: "CONFIRMED",
+    });
+
+    const booking = await prisma.booking.findUnique({
+      where: {
+        id: response.body.booking.id,
+      },
+    });
+
+    expect(booking).not.toBeNull();
+    expect(booking.userId).toBe(user.id);
+    expect(booking.eventId).toBe(event.id);
+    expect(booking.tickets).toBe(tickets);
+    expect(booking.status).toBe("CONFIRMED");
+
+    expect(booking.totalPrice.toString()).toBe(String(50000 * tickets));
+
+    expect(booking.bookedAt.getTime()).toBeGreaterThanOrEqual(beforeBooking);
+
+    expect(booking.bookedAt.getTime()).toBeLessThanOrEqual(Date.now());
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(5 - tickets);
+  });
 });
