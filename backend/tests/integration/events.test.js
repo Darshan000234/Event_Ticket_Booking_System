@@ -98,14 +98,79 @@ async function expectInvalidEvent(overrides, message) {
   expect(event).toBeNull();
 }
 
-async function createStoredEvent(suffix, dateTime) {
+async function createStoredEvent(suffix, dateTime, overrides = {}) {
   return prisma.event.create({
     data: {
       ...eventData,
+      ...overrides,
       eventCode: `${eventData.eventCode}-${suffix}`,
       dateTime,
     },
   });
+}
+
+async function createSearchFixtures() {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+
+  const concert = await createStoredEvent("concert", new Date(now + day), {
+    name: "Music Concert",
+    venue: "Pune",
+    category: "CONCERT",
+    ticketPrice: 10000,
+  });
+
+  const conference = await createStoredEvent(
+    "conference",
+    new Date(now + 2 * day),
+    {
+      name: "Tech Conference",
+      venue: "Pune",
+      category: "CONFERENCE",
+      ticketPrice: 30000,
+    },
+  );
+
+  const jazz = await createStoredEvent("jazz", new Date(now + 3 * day), {
+    name: "Jazz Night",
+    venue: "Nashik",
+    category: "CONCERT",
+    ticketPrice: 50000,
+  });
+
+  const festival = await createStoredEvent(
+    "festival",
+    new Date(now + 4 * day),
+    {
+      name: "Rock Festival",
+      venue: "Mumbai",
+      category: "CONCERT",
+      ticketPrice: 70000,
+    },
+  );
+
+  await createStoredEvent("past", new Date(now - day), {
+    name: "Past Music Concert",
+    venue: "Pune",
+    category: "CONCERT",
+    ticketPrice: 10000,
+  });
+
+  return {
+    concert,
+    conference,
+    jazz,
+    festival,
+  };
+}
+
+async function searchEventsAs(query = {}, role = "USER") {
+  const { token } = await createAuthenticatedUser(role);
+
+  return request(app)
+    .get("/api/events/search")
+    .set("Authorization", `Bearer ${token}`)
+    .query(query);
 }
 
 describe("POST /api/events", () => {
@@ -436,21 +501,71 @@ describe("GET /api/events", () => {
   });
 
   it("should return an empty array when no upcoming events exist", async () => {
-    // Arrange
     const { token } = await createAuthenticatedUser("USER");
 
     await createStoredEvent("past", new Date(Date.now() - 86400000));
 
-    // Act
     const response = await request(app)
       .get("/api/events")
       .set("Authorization", `Bearer ${token}`);
 
-    // Assert
     expect(response.status).toBe(200);
 
     expect(response.body.events).toEqual([]);
   });
+});
 
-  
+describe("GET /api/events/search", () => {
+  it("should reject unauthenticated search requests", async () => {
+    const response = await request(app).get("/api/events/search");
+
+    expect(response.status).toBe(401);
+  });
+
+  it.each([
+    ["name", { name: "concert" }, ["concert"]],
+    ["venue", { venue: "pune" }, ["concert", "conference"]],
+    ["category", { category: "concert" }, ["concert", "jazz", "festival"]],
+  ])("should search upcoming events by %s", async (_, query, expectedKeys) => {
+    const fixtures = await createSearchFixtures();
+
+    const response = await searchEventsAs(query);
+
+    expect(response.status).toBe(200);
+
+    const expectedIds = expectedKeys.map((key) => fixtures[key].id);
+
+    const actualIds = response.body.events.map((event) => event.id);
+
+    expect(actualIds).toHaveLength(expectedIds.length);
+
+    expect(actualIds).toEqual(expect.arrayContaining(expectedIds));
+  });
+
+  it("should return an empty array when no events match", async () => {
+    await createSearchFixtures();
+
+    const response = await searchEventsAs({
+      name: "nonexistent-event",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toEqual([]);
+  });
+
+  it("should return all upcoming events without filters", async () => {
+    const fixtures = await createSearchFixtures();
+
+    const response = await searchEventsAs({}, "ADMIN");
+
+    expect(response.status).toBe(200);
+
+    const actualIds = response.body.events.map((event) => event.id);
+
+    const expectedIds = Object.values(fixtures).map((event) => event.id);
+
+    expect(actualIds).toHaveLength(4);
+
+    expect(actualIds).toEqual(expect.arrayContaining(expectedIds));
+  });
 });
