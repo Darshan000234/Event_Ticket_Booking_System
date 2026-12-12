@@ -27,15 +27,25 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await prisma.event.deleteMany({
-    where: {
-      OR: [{ eventCode: eventData.eventCode }, { name: eventData.name }],
-    },
-  });
 
-  await prisma.user.deleteMany({
-    where: { email },
-  });
+    await prisma.event.deleteMany({
+        where: {
+            OR: [
+                { eventCode: eventData.eventCode },
+                { name: eventData.name },
+                {
+                    eventCode: {
+                        startsWith: `${eventData.eventCode}-`
+                    }
+                }
+            ]
+        }
+    });
+
+    await prisma.user.deleteMany({
+        where: { email }
+    });
+
 });
 
 afterAll(async () => {
@@ -68,30 +78,37 @@ async function createAuthenticatedUser(role) {
 }
 
 async function expectInvalidEvent(overrides, message) {
+  const { token } = await createAuthenticatedUser("ADMIN");
 
-    const { token } = await createAuthenticatedUser("ADMIN");
-
-    const response = await request(app)
-        .post("/api/events")
-        .set("Authorization", `Bearer ${token}`)
-        .send({
-            ...eventData,
-            ...overrides
-        });
-
-    expect(response.status).toBe(400);
-    expect(response.body.message).toBe(message);
-
-    const event = await prisma.event.findFirst({
-        where: {
-            OR: [
-                { eventCode: eventData.eventCode },
-                { name: eventData.name }
-            ]
-        }
+  const response = await request(app)
+    .post("/api/events")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      ...eventData,
+      ...overrides,
     });
 
-    expect(event).toBeNull();
+  expect(response.status).toBe(400);
+  expect(response.body.message).toBe(message);
+
+  const event = await prisma.event.findFirst({
+    where: {
+      OR: [{ eventCode: eventData.eventCode }, { name: eventData.name }],
+    },
+  });
+
+  expect(event).toBeNull();
+}
+
+async function createStoredEvent(suffix, dateTime) {
+
+    return prisma.event.create({
+        data: {
+            ...eventData,
+            eventCode: `${eventData.eventCode}-${suffix}`,
+            dateTime
+        }
+    });
 
 }
 
@@ -175,41 +192,33 @@ describe("POST /api/events", () => {
   });
 
   it("should reject an empty event code", async () => {
-
     const { token } = await createAuthenticatedUser("ADMIN");
 
     const response = await request(app)
-        .post("/api/events")
-        .set("Authorization", `Bearer ${token}`)
-        .send({
-            ...eventData,
-            eventCode: ""
-        });
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        ...eventData,
+        eventCode: "",
+      });
 
     expect(response.status).toBe(400);
 
-    expect(response.body.message)
-        .toBe("Invalid event code");
+    expect(response.body.message).toBe("Invalid event code");
 
     const event = await prisma.event.findFirst({
-        where: {
-            name: eventData.name
-        }
+      where: {
+        name: eventData.name,
+      },
     });
 
     expect(event).toBeNull();
-
   });
   it("should reject an empty event name", async () => {
+    await expectInvalidEvent({ name: "" }, "Invalid event name");
+  });
 
-    await expectInvalidEvent(
-        { name: "" },
-        "Invalid event name"
-    );
-
-});
-
-it.each([
+  it.each([
     [{ eventCode: undefined }, "Invalid event code"],
     [{ eventCode: 123 }, "Invalid event code"],
     [{ eventCode: "   " }, "Invalid event code"],
@@ -240,143 +249,175 @@ it.each([
     [{ seatsAvailable: undefined }, "Invalid available seats"],
     [{ seatsAvailable: 1.5 }, "Invalid available seats"],
     [{ seatsAvailable: "100" }, "Invalid available seats"],
-    [{ seatsAvailable: 2147483648 }, "Invalid available seats"]
+    [{ seatsAvailable: 2147483648 }, "Invalid available seats"],
+  ])("should reject invalid event data %j", async (overrides, message) => {
+    await expectInvalidEvent(overrides, message);
+  });
 
-])("should reject invalid event data %j",
-    async (overrides, message) => {
-
-        await expectInvalidEvent(overrides, message);
-
-    }
-);
-
-it("should reject a duplicate event code", async () => {
-
+  it("should reject a duplicate event code", async () => {
     const { token } = await createAuthenticatedUser("ADMIN");
 
     await prisma.event.create({
-        data: {
-            ...eventData,
-            dateTime: new Date(eventData.dateTime)
-        }
+      data: {
+        ...eventData,
+        dateTime: new Date(eventData.dateTime),
+      },
     });
 
     const response = await request(app)
-        .post("/api/events")
-        .set("Authorization", `Bearer ${token}`)
-        .send({
-            ...eventData,
-            name: "Another Event"
-        });
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        ...eventData,
+        name: "Another Event",
+      });
 
     expect(response.status).toBe(409);
 
-    expect(response.body.message)
-        .toBe("Event code already exists");
+    expect(response.body.message).toBe("Event code already exists");
 
     const count = await prisma.event.count({
-        where: {
-            eventCode: eventData.eventCode
-        }
+      where: {
+        eventCode: eventData.eventCode,
+      },
     });
 
     expect(count).toBe(1);
+  });
 
-});
+  it("should prevent concurrent creation of duplicate event codes", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
 
-it("should prevent concurrent creation of duplicate event codes",
-    async () => {
+    const responses = await Promise.all([
+      request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token}`)
+        .send(eventData),
 
-        const { token } = await createAuthenticatedUser("ADMIN");
+      request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token}`)
+        .send(eventData),
+    ]);
 
-        const responses = await Promise.all([
+    const statuses = responses
+      .map((response) => response.status)
+      .sort((a, b) => a - b);
 
-            request(app)
-                .post("/api/events")
-                .set("Authorization", `Bearer ${token}`)
-                .send(eventData),
+    expect(statuses).toEqual([201, 409]);
 
-            request(app)
-                .post("/api/events")
-                .set("Authorization", `Bearer ${token}`)
-                .send(eventData)
+    const count = await prisma.event.count({
+      where: {
+        eventCode: eventData.eventCode,
+      },
+    });
 
-        ]);
+    expect(count).toBe(1);
+  });
 
-        const statuses = responses
-            .map(response => response.status)
-            .sort((a, b) => a - b);
-
-        expect(statuses).toEqual([201, 409]);
-
-        const count = await prisma.event.count({
-            where: {
-                eventCode: eventData.eventCode
-            }
-        });
-
-        expect(count).toBe(1);
-
-    }
-);
-
-it.each([
+  it.each([
     ["zero available seats", { seatsAvailable: 0 }],
-    ["zero ticket price", { ticketPrice: 0 }]
-])("should allow an event with %s",
-    async (_, overrides) => {
+    ["zero ticket price", { ticketPrice: 0 }],
+  ])("should allow an event with %s", async (_, overrides) => {
+    const { token } = await createAuthenticatedUser("ADMIN");
 
-        const { token } = await createAuthenticatedUser("ADMIN");
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        ...eventData,
+        ...overrides,
+      });
 
-        const response = await request(app)
-            .post("/api/events")
-            .set("Authorization", `Bearer ${token}`)
-            .send({
-                ...eventData,
-                ...overrides
-            });
+    expect(response.status).toBe(201);
 
-        expect(response.status).toBe(201);
+    expect(response.body.event).toMatchObject(overrides);
+  });
 
-        expect(response.body.event)
-            .toMatchObject(overrides);
-
-    }
-);
-
-it("should reject an expired JWT", async () => {
-
+  it("should reject an expired JWT", async () => {
     const { user } = await createAuthenticatedUser("ADMIN");
 
     const expiredToken = jwt.sign(
-        {
-            sub: String(user.id),
-            role: user.role
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: -1,
-            algorithm: "HS256"
-        }
+      {
+        sub: String(user.id),
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: -1,
+        algorithm: "HS256",
+      },
     );
 
     const response = await request(app)
-        .post("/api/events")
-        .set("Authorization", `Bearer ${expiredToken}`)
-        .send(eventData);
+      .post("/api/events")
+      .set("Authorization", `Bearer ${expiredToken}`)
+      .send(eventData);
 
     expect(response.status).toBe(401);
 
     const event = await prisma.event.findUnique({
-        where: {
-            eventCode: eventData.eventCode
-        }
+      where: {
+        eventCode: eventData.eventCode,
+      },
     });
 
     expect(event).toBeNull();
-
+  });
 });
 
+describe("GET /api/events", () => {
+
+    it("should reject unauthenticated event requests",
+        async () => {
+
+            const response = await request(app)
+                .get("/api/events");
+
+            expect(response.status).toBe(401);
+
+        }
+    );
+
+    it.each(["USER", "ADMIN"])(
+        "should return events for an authenticated user",
+        async (role) => {
+
+            const { token } =
+                await createAuthenticatedUser(role);
+
+            const firstEvent = await createStoredEvent(
+                "first",
+                new Date(Date.now() + 86400000)
+            );
+
+            const secondEvent = await createStoredEvent(
+                "second",
+                new Date(Date.now() + 172800000)
+            );
+
+            const response = await request(app)
+                .get("/api/events")
+                .set("Authorization", `Bearer ${token}`);
+
+            expect(response.status).toBe(200);
+
+            expect(response.body.events).toHaveLength(2);
+
+            expect(response.body.events).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        id: firstEvent.id,
+                        eventCode: firstEvent.eventCode
+                    }),
+                    expect.objectContaining({
+                        id: secondEvent.id,
+                        eventCode: secondEvent.eventCode
+                    })
+                ])
+            );
+
+        }
+    );
 
 });
-
