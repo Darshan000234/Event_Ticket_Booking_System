@@ -15,24 +15,29 @@ enum Role {
 }
 
 model User {
-  id           Int   @id @default(autoincrement())
-  email        String   @unique
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
   passwordHash String
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-}   
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+}
 
 model Event {
-  id          Int      @id @default(autoincrement())
-  eventCode   String   @unique
-  name        String
-  venue       String
-  category    String
-  dateTime    DateTime
-  ticketPrice Decimal  @db.Decimal(10, 2)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             Int       @id @default(autoincrement())
+  eventCode      String    @unique
+  name           String
+  venue          String
+  category       String
+  dateTime       DateTime
+  ticketPrice    Int       @db.Integer
+  seatsAvailable Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+
   @@index([dateTime])
   @@index([category, dateTime])
   @@index([ticketPrice])
@@ -44,19 +49,18 @@ enum BookingStatus {
 }
 
 model Booking {
-  id          Int           @id @default(autoincrement())
-  userId      Int
-  eventId     Int
-  tickets     Int
-  totalPrice  Decimal       @db.Decimal(12, 2)
-  status      BookingStatus @default(CONFIRMED)
-  bookedAt    DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  eventId    Int
+  tickets    Int
+  totalPrice Int           @db.Integer
+  status     BookingStatus @default(CONFIRMED)
+  bookedAt   DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
-  user        User          @relation(fields: [userId], references: [id])
-  event       Event         @relation(fields: [eventId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+  event Event @relation(fields: [eventId], references: [id])
 
   @@index([userId])
   @@index([eventId])
 }
-
