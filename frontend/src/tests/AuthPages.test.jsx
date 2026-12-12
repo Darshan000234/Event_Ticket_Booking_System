@@ -30,6 +30,18 @@ vi.mock("../pages/EventsPage", () => ({
     }
 }));
 
+vi.mock("../pages/MyBookingsPage", () => ({
+    default: function MockMyBookingsPage() {
+        return <h1>My bookings</h1>;
+    }
+}));
+
+vi.mock("../pages/AdminEventsPage", () => ({
+    default: function MockAdminEventsPage() {
+        return <h1>Manage events</h1>;
+    }
+}));
+
 function createSession(role = "USER") {
     const user = {
         id: 1,

@@ -33,6 +33,12 @@ vi.mock("../pages/EventsPage", () => ({
     }
 }));
 
+vi.mock("../pages/AdminEventsPage", () => ({
+    default: function MockAdminEventsPage() {
+        return <h1>Manage events</h1>;
+    }
+}));
+
 function createSession(
     role = "USER",
     expiresIn = 3600
