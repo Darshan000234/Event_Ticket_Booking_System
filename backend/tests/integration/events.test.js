@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
-
+import { bookEvent } from "../../src/services/booking.service.js";
 import app from "../../src/app.js";
 import prisma from "../../src/config/database.js";
 
@@ -219,6 +219,14 @@ function bookTickets(eventId, token, tickets) {
     .set("Authorization", `Bearer ${token}`)
     .send({ tickets });
 }
+
+function addSeatsRequest(eventId, token, seats) {
+  return request(app)
+    .post(`/api/events/${eventId}/add-seats`)
+    .set("Authorization", `Bearer ${token}`)
+    .send({ seats });
+}
+
 describe("POST /api/events", () => {
   it("should reject unauthenticated event creation", async () => {
     const response = await request(app).post("/api/events").send(eventData);
@@ -1158,4 +1166,264 @@ describe("POST /api/events/:id/book", () => {
     },
   );
 
+  it.each([
+    [3, [201, 409], 2, 1],
+    [4, [201, 201], 4, 0],
+  ])(
+    "should handle concurrent bookings with %i available seats",
+    async (
+      seatsAvailable,
+      expectedStatuses,
+      expectedTickets,
+      expectedRemainingSeats,
+    ) => {
+      const { token } = await createAuthenticatedUser("USER");
+
+      const event = await createStoredEvent(
+        "concurrent-booking",
+        new Date(Date.now() + 86400000),
+        { seatsAvailable },
+      );
+
+      const responses = await Promise.all([
+        bookTickets(event.id, token, 2),
+        bookTickets(event.id, token, 2),
+      ]);
+
+      const statuses = responses
+        .map((response) => response.status)
+        .sort((a, b) => a - b);
+
+      expect(statuses).toEqual(expectedStatuses);
+
+      const bookings = await prisma.booking.findMany({
+        where: {
+          eventId: event.id,
+        },
+      });
+
+      expect(bookings).toHaveLength(expectedTickets / 2);
+
+      const totalBookedTickets = bookings.reduce(
+        (sum, booking) => sum + booking.tickets,
+        0,
+      );
+
+      expect(totalBookedTickets).toBe(expectedTickets);
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent.seatsAvailable).toBe(expectedRemainingSeats);
+
+      expect(storedEvent.seatsAvailable + totalBookedTickets).toBe(
+        seatsAvailable,
+      );
+    },
+  );
+
+  it("should restore seats if booking creation fails", async () => {
+    const { user } = await createAuthenticatedUser("USER");
+
+    const event = await createStoredEvent(
+      "rollback",
+      new Date(Date.now() + 86400000),
+      { seatsAvailable: 5 },
+    );
+
+    await prisma.user.delete({
+      where: { id: user.id },
+    });
+
+    await expect(bookEvent(String(event.id), user.id, 2)).rejects.toMatchObject(
+      {
+        code: "P2003",
+      },
+    );
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(5);
+
+    expect(
+      await prisma.booking.count({
+        where: { eventId: event.id },
+      }),
+    ).toBe(0);
+  });
+});
+
+describe("POST /api/events/:id/add-seats", () => {
+  it("should reject unauthenticated seat additions", async () => {
+    const event = await createStoredEvent(
+      "add-seats",
+      new Date(Date.now() + 86400000),
+    );
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .send({ seats: 50 });
+
+    expect(response.status).toBe(401);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(event.seatsAvailable);
+  });
+
+  it("should reject seat additions by normal users", async () => {
+    const { token } = await createAuthenticatedUser("USER");
+
+    const event = await createStoredEvent(
+      "add-seats",
+      new Date(Date.now() + 86400000),
+    );
+
+    const response = await addSeatsRequest(event.id, token, 50);
+
+    expect(response.status).toBe(403);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(event.seatsAvailable);
+  });
+
+  it("should allow an admin to increase available seats", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const event = await createStoredEvent(
+      "add-seats",
+      new Date(Date.now() + 86400000),
+      { seatsAvailable: 100 },
+    );
+
+    const response = await addSeatsRequest(event.id, token, 50);
+
+    expect(response.status).toBe(200);
+
+    expect(response.body.event).toMatchObject({
+      id: event.id,
+      seatsAvailable: 150,
+    });
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent).toMatchObject({
+      id: event.id,
+      eventCode: event.eventCode,
+      ticketPrice: event.ticketPrice,
+      seatsAvailable: 150,
+    });
+  });
+
+  it.each([0, -10, 2.5, "50", undefined, 2147483648])(
+    "should reject invalid seat quantity %j",
+    async (seats) => {
+      const { token } = await createAuthenticatedUser("ADMIN");
+
+      const event = await createStoredEvent(
+        "invalid-seats",
+        new Date(Date.now() + 86400000),
+        { seatsAvailable: 100 },
+      );
+
+      const response = await addSeatsRequest(event.id, token, seats);
+
+      expect(response.status).toBe(400);
+
+      expect(response.body.message).toBe("Invalid seat quantity");
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent.seatsAvailable).toBe(100);
+    },
+  );
+
+  it("should reject adding seats with an invalid event ID", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await addSeatsRequest("abc", token, 50);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Invalid event ID");
+  });
+
+  it("should reject adding seats to a nonexistent event", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const event = await createStoredEvent(
+      "deleted",
+      new Date(Date.now() + 86400000),
+    );
+
+    await prisma.event.delete({
+      where: { id: event.id },
+    });
+
+    const response = await addSeatsRequest(event.id, token, 50);
+
+    expect(response.status).toBe(404);
+
+    expect(response.body.message).toBe("Event not found");
+  });
+
+  it("should reject additions exceeding maximum seat capacity", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const event = await createStoredEvent(
+      "maximum-seats",
+      new Date(Date.now() + 86400000),
+      { seatsAvailable: 2147483646 },
+    );
+
+    const response = await addSeatsRequest(event.id, token, 2);
+
+    expect(response.status).toBe(409);
+
+    expect(response.body.message).toBe("Maximum seat capacity exceeded");
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(2147483646);
+  });
+
+  it("should correctly handle concurrent seat additions", async () => {
+    // Arrange
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const event = await createStoredEvent(
+      "concurrent-seats",
+      new Date(Date.now() + 86400000),
+      { seatsAvailable: 100 },
+    );
+
+    // Act
+    const responses = await Promise.all([
+      addSeatsRequest(event.id, token, 50),
+      addSeatsRequest(event.id, token, 30),
+    ]);
+
+    // Assert
+    expect(responses.map((response) => response.status)).toEqual([200, 200]);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(180);
+  });
 });
