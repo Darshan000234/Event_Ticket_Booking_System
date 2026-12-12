@@ -287,4 +287,94 @@ describe("POST /api/bookings/:id/cancel", () => {
 
     await expectCancellationState(booking, event, "CANCELLED", 5);
   });
+
+  it("should reject cancellation with an invalid booking ID", async () => {
+    const { token } = await createTestUser("owner");
+
+    const response = await cancelBookingRequest("abc", token);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Invalid booking ID");
+  });
+
+  it("should reject cancellation of a nonexistent booking", async () => {
+    const { booking, event, token } = await createCancellationFixture();
+
+    await prisma.booking.delete({
+      where: { id: booking.id },
+    });
+
+    const response = await cancelBookingRequest(booking.id, token);
+
+    expect(response.status).toBe(404);
+
+    expect(response.body.message).toBe("Booking not found");
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(3);
+  });
+
+  it("should reject cancellation after the event has started", async () => {
+    const { booking, event, token } = await createCancellationFixture({
+      dateTime: new Date(Date.now() - 86400000),
+    });
+
+    const response = await cancelBookingRequest(booking.id, token);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Event has already started");
+
+    await expectCancellationState(booking, event, "CONFIRMED", 3);
+  });
+
+  it("should prevent cancelling the same booking twice", async () => {
+    const { booking, event, token } = await createCancellationFixture();
+
+    const firstResponse = await cancelBookingRequest(booking.id, token);
+
+    const secondResponse = await cancelBookingRequest(booking.id, token);
+
+    expect(firstResponse.status).toBe(200);
+    expect(secondResponse.status).toBe(409);
+
+    expect(secondResponse.body.message).toBe("Booking already cancelled");
+
+    await expectCancellationState(booking, event, "CANCELLED", 5);
+  });
+
+  it("should restore seats only once during concurrent cancellation", async () => {
+    const { booking, event, token } = await createCancellationFixture();
+
+    const responses = await Promise.all([
+      cancelBookingRequest(booking.id, token),
+      cancelBookingRequest(booking.id, token),
+    ]);
+
+    const statuses = responses
+      .map((response) => response.status)
+      .sort((a, b) => a - b);
+
+    expect(statuses).toEqual([200, 409]);
+
+    await expectCancellationState(booking, event, "CANCELLED", 5);
+  });
+
+  it("should roll back cancellation when seat restoration exceeds capacity", async () => {
+    const { booking, event, token } = await createCancellationFixture({
+      seatsAvailable: 2147483646,
+    });
+
+    const response = await cancelBookingRequest(booking.id, token);
+
+    expect(response.status).toBe(409);
+
+    expect(response.body.message).toBe("Maximum seat capacity exceeded");
+
+    await expectCancellationState(booking, event, "CONFIRMED", 2147483646);
+  });
 });
