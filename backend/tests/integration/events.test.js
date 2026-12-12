@@ -27,25 +27,23 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  await prisma.event.deleteMany({
+    where: {
+      OR: [
+        { eventCode: eventData.eventCode },
+        { name: eventData.name },
+        {
+          eventCode: {
+            startsWith: `${eventData.eventCode}-`,
+          },
+        },
+      ],
+    },
+  });
 
-    await prisma.event.deleteMany({
-        where: {
-            OR: [
-                { eventCode: eventData.eventCode },
-                { name: eventData.name },
-                {
-                    eventCode: {
-                        startsWith: `${eventData.eventCode}-`
-                    }
-                }
-            ]
-        }
-    });
-
-    await prisma.user.deleteMany({
-        where: { email }
-    });
-
+  await prisma.user.deleteMany({
+    where: { email },
+  });
 });
 
 afterAll(async () => {
@@ -101,15 +99,13 @@ async function expectInvalidEvent(overrides, message) {
 }
 
 async function createStoredEvent(suffix, dateTime) {
-
-    return prisma.event.create({
-        data: {
-            ...eventData,
-            eventCode: `${eventData.eventCode}-${suffix}`,
-            dateTime
-        }
-    });
-
+  return prisma.event.create({
+    data: {
+      ...eventData,
+      eventCode: `${eventData.eventCode}-${suffix}`,
+      dateTime,
+    },
+  });
 }
 
 describe("POST /api/events", () => {
@@ -367,57 +363,94 @@ describe("POST /api/events", () => {
 });
 
 describe("GET /api/events", () => {
+  it("should reject unauthenticated event requests", async () => {
+    const response = await request(app).get("/api/events");
 
-    it("should reject unauthenticated event requests",
-        async () => {
+    expect(response.status).toBe(401);
+  });
 
-            const response = await request(app)
-                .get("/api/events");
+  it.each(["USER", "ADMIN"])(
+    "should return events for an authenticated user",
+    async (role) => {
+      const { token } = await createAuthenticatedUser(role);
 
-            expect(response.status).toBe(401);
+      const firstEvent = await createStoredEvent(
+        "first",
+        new Date(Date.now() + 86400000),
+      );
 
-        }
+      const secondEvent = await createStoredEvent(
+        "second",
+        new Date(Date.now() + 172800000),
+      );
+
+      const response = await request(app)
+        .get("/api/events")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+
+      expect(response.body.events).toHaveLength(2);
+
+      expect(response.body.events).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: firstEvent.id,
+            eventCode: firstEvent.eventCode,
+          }),
+          expect.objectContaining({
+            id: secondEvent.id,
+            eventCode: secondEvent.eventCode,
+          }),
+        ]),
+      );
+    },
+  );
+
+  it("should return only upcoming events", async () => {
+    const { token } = await createAuthenticatedUser("USER");
+
+    const upcomingEvent = await createStoredEvent(
+      "upcoming",
+      new Date(Date.now() + 86400000),
     );
 
-    it.each(["USER", "ADMIN"])(
-        "should return events for an authenticated user",
-        async (role) => {
-
-            const { token } =
-                await createAuthenticatedUser(role);
-
-            const firstEvent = await createStoredEvent(
-                "first",
-                new Date(Date.now() + 86400000)
-            );
-
-            const secondEvent = await createStoredEvent(
-                "second",
-                new Date(Date.now() + 172800000)
-            );
-
-            const response = await request(app)
-                .get("/api/events")
-                .set("Authorization", `Bearer ${token}`);
-
-            expect(response.status).toBe(200);
-
-            expect(response.body.events).toHaveLength(2);
-
-            expect(response.body.events).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        id: firstEvent.id,
-                        eventCode: firstEvent.eventCode
-                    }),
-                    expect.objectContaining({
-                        id: secondEvent.id,
-                        eventCode: secondEvent.eventCode
-                    })
-                ])
-            );
-
-        }
+    const pastEvent = await createStoredEvent(
+      "past",
+      new Date(Date.now() - 86400000),
     );
 
+    const response = await request(app)
+      .get("/api/events")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+
+    const eventIds = response.body.events.map((event) => event.id);
+
+    expect(eventIds).toContain(upcomingEvent.id);
+
+    expect(eventIds).not.toContain(pastEvent.id);
+
+    expect(response.body.events).toHaveLength(1);
+  });
+
+  it("should return an empty array when no upcoming events exist", async () => {
+    // Arrange
+    const { token } = await createAuthenticatedUser("USER");
+
+    await createStoredEvent("past", new Date(Date.now() - 86400000));
+
+    // Act
+    const response = await request(app)
+      .get("/api/events")
+      .set("Authorization", `Bearer ${token}`);
+
+    // Assert
+    expect(response.status).toBe(200);
+
+    expect(response.body.events).toEqual([]);
+  });
+
+  
 });
