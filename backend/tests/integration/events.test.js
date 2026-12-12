@@ -173,6 +173,34 @@ async function searchEventsAs(query = {}, role = "USER") {
     .query(query);
 }
 
+async function updateEventAs(id, data, role = "ADMIN") {
+
+    const { token } = await createAuthenticatedUser(role);
+
+    return request(app)
+        .put(`/api/events/${id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send(data);
+
+}
+
+function buildUpdatedEventData() {
+
+    return {
+        ...eventData,
+        eventCode: `${eventData.eventCode}-updated`,
+        name: "Updated Sports Event",
+        venue: "Mumbai",
+        category: "SPORTS",
+        dateTime: new Date(
+            Date.now() + 3 * 86400000
+        ).toISOString(),
+        ticketPrice: 75000,
+        seatsAvailable: 120
+    };
+
+}
+
 describe("POST /api/events", () => {
   it("should reject unauthenticated event creation", async () => {
     const response = await request(app).post("/api/events").send(eventData);
@@ -632,4 +660,99 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(400);
     expect(response.body.message).toBe(message);
   });
+});
+
+describe("PUT /api/events/:id", () => {
+
+    it("should reject unauthenticated event updates",
+        async () => {
+
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            const response = await request(app)
+                .put(`/api/events/${event.id}`)
+                .send(buildUpdatedEventData());
+
+            expect(response.status).toBe(401);
+
+            const storedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(storedEvent).toEqual(event);
+
+        }
+    );
+
+    it("should reject event updates by normal users",
+        async () => {
+
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            const response = await updateEventAs(
+                event.id,
+                buildUpdatedEventData(),
+                "USER"
+            );
+
+            expect(response.status).toBe(403);
+
+            const storedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(storedEvent).toEqual(event);
+
+        }
+    );
+
+    it.each([
+        ["a new event code", false],
+        ["the existing event code", true]
+    ])("should allow an admin to update an event with %s",
+        async (_, retainEventCode) => {
+
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            const updatedData = buildUpdatedEventData();
+
+            if (retainEventCode) {
+                updatedData.eventCode = event.eventCode;
+            }
+
+            const response = await updateEventAs(
+                event.id,
+                updatedData
+            );
+
+            expect(response.status).toBe(200);
+
+            expect(response.body.event).toMatchObject({
+                id: event.id,
+                ...updatedData
+            });
+
+            const storedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(storedEvent).toMatchObject({
+                id: event.id,
+                ...updatedData,
+                dateTime: new Date(updatedData.dateTime),
+                createdAt: event.createdAt
+            });
+
+        }
+    );
+
 });
