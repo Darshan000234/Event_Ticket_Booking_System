@@ -290,3 +290,24 @@ export async function searchEvents(query = {}) {
     });
 
 }
+
+export async function updateEvent(id, eventData) {
+
+    validateEventData(eventData);
+
+    return prisma.event.update({
+        where: {
+            id: Number(id)
+        },
+        data: {
+            eventCode: eventData.eventCode,
+            name: eventData.name,
+            venue: eventData.venue,
+            category: eventData.category,
+            dateTime: new Date(eventData.dateTime),
+            ticketPrice: eventData.ticketPrice,
+            seatsAvailable: eventData.seatsAvailable
+        }
+    });
+
+}
