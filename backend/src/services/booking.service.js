@@ -2,7 +2,6 @@ import prisma from "../config/database.js";
 import { AppError } from "../errors/app.error.js";
 import { parseEventId } from "./event.service.js";
 
-
 function validateTicketQuantity(tickets) {
   if (!Number.isInteger(tickets) || tickets < 1 || tickets > 2147483647) {
     throw new AppError(400, "Invalid ticket quantity");
@@ -140,7 +139,7 @@ export async function cancelBooking(id, userId) {
           throw new AppError(403, "You cannot cancel this booking");
         }
 
-        throw new AppError(409, "Booking cannot be cancelled");
+        throw new AppError(409, "Booking already cancelled");
       }
 
       const [event] = await tx.event.updateManyAndReturn({
@@ -160,8 +159,29 @@ export async function cancelBooking(id, userId) {
         },
       });
 
-      if (!event || event.dateTime <= new Date()) {
-        throw new AppError(409, "Event cannot accept returned seats");
+      if (!event) {
+        const existingEvent = await tx.event.findUnique({
+          where: {
+            id: booking.eventId,
+          },
+          select: {
+            dateTime: true,
+          },
+        });
+
+        if (!existingEvent) {
+          throw new AppError(404, "Event not found");
+        }
+
+        if (existingEvent.dateTime <= new Date()) {
+          throw new AppError(400, "Event has already started");
+        }
+
+        throw new AppError(409, "Maximum seat capacity exceeded");
+      }
+
+      if (event.dateTime <= new Date()) {
+        throw new AppError(400, "Event has already started");
       }
 
       return booking;
@@ -171,4 +191,3 @@ export async function cancelBooking(id, userId) {
     },
   );
 }
-
