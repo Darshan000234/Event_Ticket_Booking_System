@@ -8,7 +8,8 @@ import {
   getEvents,
   search,
   editEvent,
-  removeEvent
+  removeEvent,
+  addEventSeats,
 } from "../controllers/event.controller.js";
 
 import { errorHandler } from "../middlewares/errorHandler.js";
@@ -26,6 +27,8 @@ router.put("/:id", authenticate, requireAdmin, editEvent);
 router.delete("/:id", authenticate, requireAdmin, removeEvent);
 
 router.post("/:id/book", authenticate, createBooking);
+
+router.post("/:id/add-seats", authenticate, requireAdmin, addEventSeats);
 
 router.use(errorHandler);
 

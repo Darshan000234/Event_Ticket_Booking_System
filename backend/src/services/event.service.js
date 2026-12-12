@@ -194,7 +194,6 @@ function buildEventSearchWhere(filters) {
   return where;
 }
 
-
 function buildEventWriteData(eventData) {
   return {
     eventCode: eventData.eventCode,
@@ -263,32 +262,21 @@ export async function updateEvent(id, eventData) {
 }
 
 export async function deleteEvent(id) {
+  const eventId = parseEventId(id);
 
-    const eventId = parseEventId(id);
-
-    try {
-
-        await prisma.event.delete({
-            where: {
-                id: eventId
-            }
-        });
-
-    } catch (error) {
-
-        if (error?.code === "P2025") {
-
-            throw new EventError(
-                404,
-                "Event not found"
-            );
-
-        }
-
-        throw error;
-
+  try {
+    await prisma.event.delete({
+      where: {
+        id: eventId,
+      },
+    });
+  } catch (error) {
+    if (error?.code === "P2025") {
+      throw new EventError(404, "Event not found");
     }
 
+    throw error;
+  }
 }
 
 export function parseEventId(value) {
@@ -303,4 +291,41 @@ export function parseEventId(value) {
   }
 
   return id;
+}
+
+export async function addSeats(id, seats) {
+  const eventId = parseEventId(id);
+
+  if (!Number.isInteger(seats) || seats < 1 || seats > 2147483647) {
+    throw new EventError(400, "Invalid seat quantity");
+  }
+
+  const [event] = await prisma.event.updateManyAndReturn({
+    where: {
+      id: eventId,
+      seatsAvailable: {
+        lte: 2147483647 - seats,
+      },
+    },
+    data: {
+      seatsAvailable: {
+        increment: seats,
+      },
+    },
+  });
+
+  if (!event) {
+    const existingEvent = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true },
+    });
+
+    if (!existingEvent) {
+      throw new EventError(404, "Event not found");
+    }
+
+    throw new EventError(409, "Maximum seat capacity exceeded");
+  }
+
+  return event;
 }

@@ -1,4 +1,4 @@
-import { createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent } from "../services/event.service.js";
+import { createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent, addSeats } from "../services/event.service.js";
 
 export async function addEvent(req, res, next) {
 
@@ -82,6 +82,27 @@ export async function removeEvent(req, res, next) {
         await deleteEvent(req.params.id);
 
         return res.status(204).send();
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+}
+
+export async function addEventSeats(req, res, next) {
+
+    try {
+
+        const event = await addSeats(
+            req.params.id,
+            req.body?.seats
+        );
+
+        return res.status(200).json({
+            event
+        });
 
     } catch (error) {
 
