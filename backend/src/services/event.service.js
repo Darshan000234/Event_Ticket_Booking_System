@@ -279,10 +279,27 @@ export async function deleteEvent(id) {
 
     const eventId = parseEventId(id);
 
-    await prisma.event.delete({
-        where: {
-            id: eventId
+    try {
+
+        await prisma.event.delete({
+            where: {
+                id: eventId
+            }
+        });
+
+    } catch (error) {
+
+        if (error?.code === "P2025") {
+
+            throw new EventError(
+                404,
+                "Event not found"
+            );
+
         }
-    });
+
+        throw error;
+
+    }
 
 }
