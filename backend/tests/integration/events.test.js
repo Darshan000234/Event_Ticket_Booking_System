@@ -174,31 +174,25 @@ async function searchEventsAs(query = {}, role = "USER") {
 }
 
 async function updateEventAs(id, data, role = "ADMIN") {
+  const { token } = await createAuthenticatedUser(role);
 
-    const { token } = await createAuthenticatedUser(role);
-
-    return request(app)
-        .put(`/api/events/${id}`)
-        .set("Authorization", `Bearer ${token}`)
-        .send(data);
-
+  return request(app)
+    .put(`/api/events/${id}`)
+    .set("Authorization", `Bearer ${token}`)
+    .send(data);
 }
 
 function buildUpdatedEventData() {
-
-    return {
-        ...eventData,
-        eventCode: `${eventData.eventCode}-updated`,
-        name: "Updated Sports Event",
-        venue: "Mumbai",
-        category: "SPORTS",
-        dateTime: new Date(
-            Date.now() + 3 * 86400000
-        ).toISOString(),
-        ticketPrice: 75000,
-        seatsAvailable: 120
-    };
-
+  return {
+    ...eventData,
+    eventCode: `${eventData.eventCode}-updated`,
+    name: "Updated Sports Event",
+    venue: "Mumbai",
+    category: "SPORTS",
+    dateTime: new Date(Date.now() + 3 * 86400000).toISOString(),
+    ticketPrice: 75000,
+    seatsAvailable: 120,
+  };
 }
 
 describe("POST /api/events", () => {
@@ -650,7 +644,10 @@ describe("GET /api/events/search", () => {
 
   it.each([
     [{ startDate: "invalid-date" }, "Invalid start date"],
-    [{ startDate: "2030-12-31T00:00:00Z",endDate: "2030-01-01T00:00:00Z",},"Invalid date range",],
+    [
+      { startDate: "2030-12-31T00:00:00Z", endDate: "2030-01-01T00:00:00Z" },
+      "Invalid date range",
+    ],
     [{ minPrice: -100 }, "Invalid minimum price"],
     [{ maxPrice: "invalid" }, "Invalid maximum price"],
     [{ minPrice: 50000, maxPrice: 10000 }, "Invalid price range"],
@@ -663,96 +660,184 @@ describe("GET /api/events/search", () => {
 });
 
 describe("PUT /api/events/:id", () => {
-
-    it("should reject unauthenticated event updates",
-        async () => {
-
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
-
-            const response = await request(app)
-                .put(`/api/events/${event.id}`)
-                .send(buildUpdatedEventData());
-
-            expect(response.status).toBe(401);
-
-            const storedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(storedEvent).toEqual(event);
-
-        }
+  it("should reject unauthenticated event updates", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
     );
 
-    it("should reject event updates by normal users",
-        async () => {
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .send(buildUpdatedEventData());
 
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
+    expect(response.status).toBe(401);
 
-            const response = await updateEventAs(
-                event.id,
-                buildUpdatedEventData(),
-                "USER"
-            );
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
 
-            expect(response.status).toBe(403);
+    expect(storedEvent).toEqual(event);
+  });
 
-            const storedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(storedEvent).toEqual(event);
-
-        }
+  it("should reject event updates by normal users", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
     );
 
-    it.each([
-        ["a new event code", false],
-        ["the existing event code", true]
-    ])("should allow an admin to update an event with %s",
-        async (_, retainEventCode) => {
-
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
-
-            const updatedData = buildUpdatedEventData();
-
-            if (retainEventCode) {
-                updatedData.eventCode = event.eventCode;
-            }
-
-            const response = await updateEventAs(
-                event.id,
-                updatedData
-            );
-
-            expect(response.status).toBe(200);
-
-            expect(response.body.event).toMatchObject({
-                id: event.id,
-                ...updatedData
-            });
-
-            const storedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(storedEvent).toMatchObject({
-                id: event.id,
-                ...updatedData,
-                dateTime: new Date(updatedData.dateTime),
-                createdAt: event.createdAt
-            });
-
-        }
+    const response = await updateEventAs(
+      event.id,
+      buildUpdatedEventData(),
+      "USER",
     );
 
+    expect(response.status).toBe(403);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent).toEqual(event);
+  });
+
+  it.each([
+    ["a new event code", false],
+    ["the existing event code", true],
+  ])(
+    "should allow an admin to update an event with ..",
+    async (_, retainEventCode) => {
+      const event = await createStoredEvent(
+        "original",
+        new Date(Date.now() + 86400000),
+      );
+
+      const updatedData = buildUpdatedEventData();
+
+      if (retainEventCode) {
+        updatedData.eventCode = event.eventCode;
+      }
+
+      const response = await updateEventAs(event.id, updatedData);
+
+      expect(response.status).toBe(200);
+
+      expect(response.body.event).toMatchObject({
+        id: event.id,
+        ...updatedData,
+      });
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent).toMatchObject({
+        id: event.id,
+        ...updatedData,
+        dateTime: new Date(updatedData.dateTime),
+        createdAt: event.createdAt,
+      });
+    },
+  );
+
+  it.each(["abc", "2147483648"])(
+    "should reject invalid event ID %s",
+    async (id) => {
+      const response = await updateEventAs(id, buildUpdatedEventData());
+
+      expect(response.status).toBe(400);
+
+      expect(response.body.message).toBe("Invalid event ID");
+    },
+  );
+
+  it("should reject updating a nonexistent event", async () => {
+    const event = await createStoredEvent(
+      "deleted",
+      new Date(Date.now() + 86400000),
+    );
+
+    await prisma.event.delete({
+      where: { id: event.id },
+    });
+
+    const response = await updateEventAs(event.id, buildUpdatedEventData());
+
+    expect(response.status).toBe(404);
+
+    expect(response.body.message).toBe("Event not found");
+  });
+
+  it.each([
+    [{ eventCode: "" }, "Invalid event code"],
+
+    [{ name: undefined }, "Invalid event name"],
+
+    [{ venue: "" }, "Invalid venue"],
+
+    [{ category: "" }, "Invalid event category"],
+
+    [{ dateTime: "invalid-date" }, "Invalid event date"],
+
+    [{ ticketPrice: -100 }, "Invalid ticket price"],
+
+    [{ seatsAvailable: 1.5 }, "Invalid available seats"],
+  ])("should reject invalid event updates %j", async (overrides, message) => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
+    );
+
+    const updatedData = {
+      ...buildUpdatedEventData(),
+      ...overrides,
+    };
+
+    const response = await updateEventAs(event.id, updatedData);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe(message);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent).toEqual(event);
+  });
+
+  it("should reject updating an event with another event's code", async () => {
+    const firstEvent = await createStoredEvent(
+      "first",
+      new Date(Date.now() + 86400000),
+    );
+
+    const secondEvent = await createStoredEvent(
+      "second",
+      new Date(Date.now() + 172800000),
+    );
+
+    const updatedData = {
+      ...buildUpdatedEventData(),
+      eventCode: secondEvent.eventCode,
+    };
+
+    const response = await updateEventAs(firstEvent.id, updatedData);
+
+    expect(response.status).toBe(409);
+
+    expect(response.body.message).toBe("Event code already exists");
+
+    const storedFirstEvent = await prisma.event.findUnique({
+      where: { id: firstEvent.id },
+    });
+
+    const storedSecondEvent = await prisma.event.findUnique({
+      where: { id: secondEvent.id },
+    });
+
+    expect(storedFirstEvent).toEqual(firstEvent);
+    expect(storedSecondEvent).toEqual(secondEvent);
+  });
+
+  
 });
