@@ -48,13 +48,19 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-async function createTestUser(suffix) {
+function cancelBookingRequest(bookingId, token) {
+  return request(app)
+    .post(`/api/bookings/${bookingId}/cancel`)
+    .set("Authorization", `Bearer ${token}`);
+}
+
+async function createTestUser(suffix, role = "USER") {
   const user = await prisma.user.create({
     data: {
       name: "Test User",
       email: `${testPrefix}-${suffix}@example.com`,
       passwordHash: await bcrypt.hash("Password123", 4),
-      role: "USER",
+      role,
     },
   });
 
@@ -100,6 +106,53 @@ async function createStoredBooking(userId, event, overrides = {}) {
       ...overrides,
     },
   });
+}
+
+async function createCancellationFixture(eventOverrides = {}) {
+  const { user, token } = await createTestUser("owner");
+
+  const event = await createTestEvent("cancellation", {
+    seatsAvailable: 3,
+    ...eventOverrides,
+  });
+
+  const booking = await createStoredBooking(user.id, event, {
+    bookedAt: new Date(Date.now() - 172800000),
+  });
+
+  return { user, token, event, booking };
+}
+
+async function expectCancellationState(
+  booking,
+  event,
+  expectedStatus,
+  expectedSeats,
+) {
+  const storedBooking = await prisma.booking.findUnique({
+    where: { id: booking.id },
+  });
+
+  expect(storedBooking).not.toBeNull();
+
+  expect(storedBooking).toMatchObject({
+    id: booking.id,
+    userId: booking.userId,
+    eventId: booking.eventId,
+    tickets: booking.tickets,
+    bookedAt: booking.bookedAt,
+    status: expectedStatus,
+  });
+
+  expect(storedBooking.totalPrice.toString()).toBe(
+    booking.totalPrice.toString(),
+  );
+
+  const storedEvent = await prisma.event.findUnique({
+    where: { id: event.id },
+  });
+
+  expect(storedEvent.seatsAvailable).toBe(expectedSeats);
 }
 
 describe("GET /api/bookings/me", () => {
@@ -186,5 +239,52 @@ describe("GET /api/bookings/me", () => {
     expect(response.status).toBe(200);
     expect(response.body.bookings).toEqual([]);
   });
-  
+});
+
+describe("POST /api/bookings/:id/cancel", () => {
+  it("should reject unauthenticated cancellation", async () => {
+    const { booking, event } = await createCancellationFixture();
+
+    const response = await request(app).post(
+      `/api/bookings/${booking.id}/cancel`,
+    );
+
+    expect(response.status).toBe(401);
+
+    await expectCancellationState(booking, event, "CONFIRMED", 3);
+  });
+
+  it.each(["USER", "ADMIN"])(
+    "should reject cancellation by another %s",
+    async (role) => {
+      const { booking, event } = await createCancellationFixture();
+
+      const { token } = await createTestUser("another", role);
+
+      const response = await cancelBookingRequest(booking.id, token);
+
+      expect(response.status).toBe(403);
+
+      await expectCancellationState(booking, event, "CONFIRMED", 3);
+    },
+  );
+
+  it("should allow the booking owner to cancel and restore seats", async () => {
+    const { booking, event, token } = await createCancellationFixture();
+
+    const response = await cancelBookingRequest(booking.id, token);
+
+    expect(response.status).toBe(200);
+
+    expect(response.body.booking).toMatchObject({
+      id: booking.id,
+      userId: booking.userId,
+      eventId: event.id,
+      tickets: 2,
+      totalPrice: booking.totalPrice.toString(),
+      status: "CANCELLED",
+    });
+
+    await expectCancellationState(booking, event, "CANCELLED", 5);
+  });
 });
