@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { authenticate } from "../middlewares/authenticate.js";
 import { requireAdmin } from "../middlewares/authorize.js";
-
+import { createBooking } from "../controllers/booking.controller.js";
 import {
   addEvent,
   getEvents,
@@ -24,6 +24,8 @@ router.get("/search", authenticate, search);
 router.put("/:id", authenticate, requireAdmin, editEvent);
 
 router.delete("/:id", authenticate, requireAdmin, removeEvent);
+
+router.post("/:id/book", authenticate, createBooking);
 
 router.use(errorHandler);
 

@@ -194,19 +194,6 @@ function buildEventSearchWhere(filters) {
   return where;
 }
 
-function parseEventId(value) {
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
-    throw new EventError(400, "Invalid event ID");
-  }
-
-  const id = Number(value);
-
-  if (!Number.isSafeInteger(id) || id > 2147483647) {
-    throw new EventError(400, "Invalid event ID");
-  }
-
-  return id;
-}
 
 function buildEventWriteData(eventData) {
   return {
@@ -302,4 +289,18 @@ export async function deleteEvent(id) {
 
     }
 
+}
+
+export function parseEventId(value) {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+    throw new EventError(400, "Invalid event ID");
+  }
+
+  const id = Number(value);
+
+  if (!Number.isSafeInteger(id) || id > 2147483647) {
+    throw new EventError(400, "Invalid event ID");
+  }
+
+  return id;
 }
