@@ -196,13 +196,11 @@ function buildUpdatedEventData() {
 }
 
 async function deleteEventAs(id, role = "ADMIN") {
+  const { token } = await createAuthenticatedUser(role);
 
-    const { token } = await createAuthenticatedUser(role);
-
-    return request(app)
-        .delete(`/api/events/${id}`)
-        .set("Authorization", `Bearer ${token}`);
-
+  return request(app)
+    .delete(`/api/events/${id}`)
+    .set("Authorization", `Bearer ${token}`);
 }
 
 describe("POST /api/events", () => {
@@ -851,93 +849,102 @@ describe("PUT /api/events/:id", () => {
 });
 
 describe("DELETE /api/events/:id", () => {
-
-    it("should reject unauthenticated event deletion",
-        async () => {
-
-            // Arrange
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
-
-            // Act
-            const response = await request(app)
-                .delete(`/api/events/${event.id}`);
-
-            // Assert
-            expect(response.status).toBe(401);
-
-            const storedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(storedEvent).toEqual(event);
-
-        }
+  it("should reject unauthenticated event deletion", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
     );
 
-    it("should reject event deletion by normal users",
-        async () => {
+    const response = await request(app).delete(`/api/events/${event.id}`);
 
-            // Arrange
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
+    expect(response.status).toBe(401);
 
-            // Act
-            const response = await deleteEventAs(
-                event.id,
-                "USER"
-            );
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
 
-            // Assert
-            expect(response.status).toBe(403);
+    expect(storedEvent).toEqual(event);
+  });
 
-            const storedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(storedEvent).toEqual(event);
-
-        }
+  it("should reject event deletion by normal users", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
     );
 
-    it("should allow an admin to delete an event",
-        async () => {
+    const response = await deleteEventAs(event.id, "USER");
 
-            // Arrange
-            const event = await createStoredEvent(
-                "original",
-                new Date(Date.now() + 86400000)
-            );
+    expect(response.status).toBe(403);
 
-            const anotherEvent = await createStoredEvent(
-                "another",
-                new Date(Date.now() + 172800000)
-            );
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
 
-            // Act
-            const response = await deleteEventAs(event.id);
+    expect(storedEvent).toEqual(event);
+  });
 
-            // Assert
-            expect(response.status).toBe(204);
-            expect(response.text).toBe("");
-
-            const deletedEvent = await prisma.event.findUnique({
-                where: { id: event.id }
-            });
-
-            expect(deletedEvent).toBeNull();
-
-            const remainingEvent = await prisma.event.findUnique({
-                where: { id: anotherEvent.id }
-            });
-
-            expect(remainingEvent).toEqual(anotherEvent);
-
-        }
+  it("should allow an admin to delete an event", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
     );
 
+    const anotherEvent = await createStoredEvent(
+      "another",
+      new Date(Date.now() + 172800000),
+    );
+
+    const response = await deleteEventAs(event.id);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe("");
+
+    const deletedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(deletedEvent).toBeNull();
+
+    const remainingEvent = await prisma.event.findUnique({
+      where: { id: anotherEvent.id },
+    });
+
+    expect(remainingEvent).toEqual(anotherEvent);
+  });
+
+  it.each(["abc", "0"])(
+    "should reject deletion with invalid event ID %s",
+    async (id) => {
+      const response = await deleteEventAs(id);
+
+      expect(response.status).toBe(400);
+
+      expect(response.body.message).toBe("Invalid event ID");
+    },
+  );
+
+  it("should return 404 when deleting a nonexistent event",
+    async () => {
+
+        // Arrange
+        const event = await createStoredEvent(
+            "deleted",
+            new Date(Date.now() + 86400000)
+        );
+
+        await prisma.event.delete({
+            where: { id: event.id }
+        });
+
+        // Act
+        const response = await deleteEventAs(event.id);
+
+        // Assert
+        expect(response.status).toBe(404);
+
+        expect(response.body.message)
+            .toBe("Event not found");
+
+    }
+);
 });
