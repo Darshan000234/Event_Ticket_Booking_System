@@ -568,4 +568,68 @@ describe("GET /api/events/search", () => {
 
     expect(actualIds).toEqual(expect.arrayContaining(expectedIds));
   });
+
+  it("should search events within a date range", async () => {
+    const { concert, conference } = await createSearchFixtures();
+
+    const response = await searchEventsAs({
+      startDate: concert.dateTime.toISOString(),
+      endDate: conference.dateTime.toISOString(),
+    });
+
+    expect(response.status).toBe(200);
+
+    const eventIds = response.body.events.map((event) => event.id);
+
+    expect(eventIds).toHaveLength(2);
+
+    expect(eventIds).toEqual(
+      expect.arrayContaining([concert.id, conference.id]),
+    );
+  });
+
+  it("should search events within a price range", async () => {
+    const { conference, jazz } = await createSearchFixtures();
+
+    const response = await searchEventsAs({
+      minPrice: 30000,
+      maxPrice: 50000,
+    });
+
+    expect(response.status).toBe(200);
+
+    const eventIds = response.body.events.map((event) => event.id);
+
+    expect(eventIds).toHaveLength(2);
+
+    expect(eventIds).toEqual(expect.arrayContaining([conference.id, jazz.id]));
+  });
+
+  it("should apply multiple search filters together", async () => {
+    const { conference, jazz } = await createSearchFixtures();
+
+    const response = await searchEventsAs({
+      category: "concert",
+      startDate: conference.dateTime.toISOString(),
+      maxPrice: 50000,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+
+    expect(response.body.events[0].id).toBe(jazz.id);
+  });
+
+  it.each([
+    [{ startDate: "invalid-date" }, "Invalid start date"],
+    [{ startDate: "2030-12-31T00:00:00Z",endDate: "2030-01-01T00:00:00Z",},"Invalid date range",],
+    [{ minPrice: -100 }, "Invalid minimum price"],
+    [{ maxPrice: "invalid" }, "Invalid maximum price"],
+    [{ minPrice: 50000, maxPrice: 10000 }, "Invalid price range"],
+  ])("should reject invalid search filters %j", async (query, message) => {
+    const response = await searchEventsAs(query);
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe(message);
+  });
 });
