@@ -195,6 +195,16 @@ function buildUpdatedEventData() {
   };
 }
 
+async function deleteEventAs(id, role = "ADMIN") {
+
+    const { token } = await createAuthenticatedUser(role);
+
+    return request(app)
+        .delete(`/api/events/${id}`)
+        .set("Authorization", `Bearer ${token}`);
+
+}
+
 describe("POST /api/events", () => {
   it("should reject unauthenticated event creation", async () => {
     const response = await request(app).post("/api/events").send(eventData);
@@ -838,6 +848,96 @@ describe("PUT /api/events/:id", () => {
     expect(storedFirstEvent).toEqual(firstEvent);
     expect(storedSecondEvent).toEqual(secondEvent);
   });
+});
 
-  
+describe("DELETE /api/events/:id", () => {
+
+    it("should reject unauthenticated event deletion",
+        async () => {
+
+            // Arrange
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            // Act
+            const response = await request(app)
+                .delete(`/api/events/${event.id}`);
+
+            // Assert
+            expect(response.status).toBe(401);
+
+            const storedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(storedEvent).toEqual(event);
+
+        }
+    );
+
+    it("should reject event deletion by normal users",
+        async () => {
+
+            // Arrange
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            // Act
+            const response = await deleteEventAs(
+                event.id,
+                "USER"
+            );
+
+            // Assert
+            expect(response.status).toBe(403);
+
+            const storedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(storedEvent).toEqual(event);
+
+        }
+    );
+
+    it("should allow an admin to delete an event",
+        async () => {
+
+            // Arrange
+            const event = await createStoredEvent(
+                "original",
+                new Date(Date.now() + 86400000)
+            );
+
+            const anotherEvent = await createStoredEvent(
+                "another",
+                new Date(Date.now() + 172800000)
+            );
+
+            // Act
+            const response = await deleteEventAs(event.id);
+
+            // Assert
+            expect(response.status).toBe(204);
+            expect(response.text).toBe("");
+
+            const deletedEvent = await prisma.event.findUnique({
+                where: { id: event.id }
+            });
+
+            expect(deletedEvent).toBeNull();
+
+            const remainingEvent = await prisma.event.findUnique({
+                where: { id: anotherEvent.id }
+            });
+
+            expect(remainingEvent).toEqual(anotherEvent);
+
+        }
+    );
+
 });
