@@ -8,6 +8,7 @@ import {
   getEvents,
   search,
   editEvent,
+  removeEvent
 } from "../controllers/event.controller.js";
 
 import { errorHandler } from "../middlewares/errorHandler.js";
@@ -21,6 +22,8 @@ router.get("/", authenticate, getEvents);
 router.get("/search", authenticate, search);
 
 router.put("/:id", authenticate, requireAdmin, editEvent);
+
+router.delete("/:id", authenticate, requireAdmin, removeEvent);
 
 router.use(errorHandler);
 

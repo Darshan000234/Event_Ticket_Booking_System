@@ -1,4 +1,4 @@
-import { createEvent,getUpcomingEvents,searchEvents,updateEvent } from "../services/event.service.js";
+import { createEvent, getUpcomingEvents, searchEvents, updateEvent, deleteEvent } from "../services/event.service.js";
 
 export async function addEvent(req, res, next) {
 
@@ -75,3 +75,18 @@ export async function editEvent(req, res, next) {
 
 }
 
+export async function removeEvent(req, res, next) {
+
+    try {
+
+        await deleteEvent(req.params.id);
+
+        return res.status(204).send();
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+}

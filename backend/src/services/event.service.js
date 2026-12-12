@@ -209,56 +209,39 @@ function parseEventId(value) {
 }
 
 function buildEventWriteData(eventData) {
-
-    return {
-        eventCode: eventData.eventCode,
-        name: eventData.name,
-        venue: eventData.venue,
-        category: eventData.category,
-        dateTime: new Date(eventData.dateTime),
-        ticketPrice: eventData.ticketPrice,
-        seatsAvailable: eventData.seatsAvailable
-    };
-
+  return {
+    eventCode: eventData.eventCode,
+    name: eventData.name,
+    venue: eventData.venue,
+    category: eventData.category,
+    dateTime: new Date(eventData.dateTime),
+    ticketPrice: eventData.ticketPrice,
+    seatsAvailable: eventData.seatsAvailable,
+  };
 }
 
 function mapEventCodeError(error) {
+  if (error?.code === "P2002") {
+    return new EventError(409, "Event code already exists");
+  }
 
-    if (error?.code === "P2002") {
-
-        return new EventError(
-            409,
-            "Event code already exists"
-        );
-
-    }
-
-    return error;
-
+  return error;
 }
-
-
 
 export async function getUpcomingEvents() {
   return searchEvents();
 }
 
 export async function createEvent(eventData) {
+  validateEventData(eventData);
 
-    validateEventData(eventData);
-
-    try {
-
-        return await prisma.event.create({
-            data: buildEventWriteData(eventData)
-        });
-
-    } catch (error) {
-
-        throw mapEventCodeError(error);
-
-    }
-
+  try {
+    return await prisma.event.create({
+      data: buildEventWriteData(eventData),
+    });
+  } catch (error) {
+    throw mapEventCodeError(error);
+  }
 }
 
 export async function searchEvents(query = {}) {
@@ -272,33 +255,34 @@ export async function searchEvents(query = {}) {
 }
 
 export async function updateEvent(id, eventData) {
+  const eventId = parseEventId(id);
+
+  validateEventData(eventData);
+
+  try {
+    return await prisma.event.update({
+      where: {
+        id: eventId,
+      },
+      data: buildEventWriteData(eventData),
+    });
+  } catch (error) {
+    if (error?.code === "P2025") {
+      throw new EventError(404, "Event not found");
+    }
+
+    throw mapEventCodeError(error);
+  }
+}
+
+export async function deleteEvent(id) {
 
     const eventId = parseEventId(id);
 
-    validateEventData(eventData);
-
-    try {
-
-        return await prisma.event.update({
-            where: {
-                id: eventId
-            },
-            data: buildEventWriteData(eventData)
-        });
-
-    } catch (error) {
-
-        if (error?.code === "P2025") {
-
-            throw new EventError(
-                404,
-                "Event not found"
-            );
-
+    await prisma.event.delete({
+        where: {
+            id: eventId
         }
-
-        throw mapEventCodeError(error);
-
-    }
+    });
 
 }
