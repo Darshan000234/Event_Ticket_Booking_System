@@ -81,16 +81,180 @@ function getOptionalTextFilter(value, field) {
   return value.trim();
 }
 
-export async function getUpcomingEvents() {
-  return prisma.event.findMany({
-    where: {
-      dateTime: {
-        gt: new Date(),
-      },
-    },
-  });
+function parseOptionalDate(value, message) {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!isValidEventDate(value)) {
+    throw new EventError(400, message);
+  }
+
+  return new Date(value);
 }
 
+function parseOptionalPrice(value, message) {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+    throw new EventError(400, message);
+  }
+
+  const price = Number(value);
+
+  if (!isNonNegativeInteger(price)) {
+    throw new EventError(400, message);
+  }
+
+  return price;
+}
+
+function parseSearchFilters(query) {
+
+    const filters = {
+        name: getOptionalTextFilter(
+            query.name, "name"
+        ),
+
+        venue: getOptionalTextFilter(
+            query.venue, "venue"
+        ),
+
+        category: getOptionalTextFilter(
+            query.category, "category"
+        ),
+
+        startDate: parseOptionalDate(
+            query.startDate,
+            "Invalid start date"
+        ),
+
+        endDate: parseOptionalDate(
+            query.endDate,
+            "Invalid end date"
+        ),
+
+        minPrice: parseOptionalPrice(
+            query.minPrice,
+            "Invalid minimum price"
+        ),
+
+        maxPrice: parseOptionalPrice(
+            query.maxPrice,
+            "Invalid maximum price"
+        )
+    };
+
+    const {
+        startDate,
+        endDate,
+        minPrice,
+        maxPrice
+    } = filters;
+
+    if (
+        startDate !== undefined &&
+        endDate !== undefined &&
+        startDate > endDate
+    ) {
+        throw new EventError(
+            400,
+            "Invalid date range"
+        );
+    }
+
+    if (
+        minPrice !== undefined &&
+        maxPrice !== undefined &&
+        minPrice > maxPrice
+    ) {
+        throw new EventError(
+            400,
+            "Invalid price range"
+        );
+    }
+
+    return filters;
+
+}
+
+function buildRange(minimum, maximum) {
+
+    const range = {};
+
+    if (minimum !== undefined) {
+        range.gte = minimum;
+    }
+
+    if (maximum !== undefined) {
+        range.lte = maximum;
+    }
+
+    return range;
+
+}
+
+function buildEventSearchWhere(filters) {
+
+    const {
+        name,
+        venue,
+        category,
+        startDate,
+        endDate,
+        minPrice,
+        maxPrice
+    } = filters;
+
+    const where = {
+        dateTime: {
+            gt: new Date(),
+            ...buildRange(startDate, endDate)
+        }
+    };
+
+    if (name !== undefined) {
+        where.name = {
+            contains: name,
+            mode: "insensitive"
+        };
+    }
+
+    if (venue !== undefined) {
+        where.venue = {
+            contains: venue,
+            mode: "insensitive"
+        };
+    }
+
+    if (category !== undefined) {
+        where.category = {
+            equals: category,
+            mode: "insensitive"
+        };
+    }
+
+    if (
+        minPrice !== undefined ||
+        maxPrice !== undefined
+    ) {
+        where.ticketPrice = buildRange(
+            minPrice,
+            maxPrice
+        );
+    }
+
+    return where;
+
+}
+
+export async function getUpcomingEvents() {
+
+    return searchEvents();
+
+}
 export async function createEvent(eventData) {
   validateEventData(eventData);
 
@@ -116,40 +280,13 @@ export async function createEvent(eventData) {
 }
 
 export async function searchEvents(query = {}) {
-  const name = getOptionalTextFilter(query.name, "name");
 
-  const venue = getOptionalTextFilter(query.venue, "venue");
+    const filters = parseSearchFilters(query);
 
-  const category = getOptionalTextFilter(query.category, "category");
+    const where = buildEventSearchWhere(filters);
 
-  const where = {
-    dateTime: {
-      gt: new Date(),
-    },
-  };
+    return prisma.event.findMany({
+        where
+    });
 
-  if (name !== undefined) {
-    where.name = {
-      contains: name,
-      mode: "insensitive",
-    };
-  }
-
-  if (venue !== undefined) {
-    where.venue = {
-      contains: venue,
-      mode: "insensitive",
-    };
-  }
-
-  if (category !== undefined) {
-    where.category = {
-      equals: category,
-      mode: "insensitive",
-    };
-  }
-
-  return prisma.event.findMany({
-    where,
-  });
 }
