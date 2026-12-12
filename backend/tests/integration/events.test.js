@@ -1402,7 +1402,6 @@ describe("POST /api/events/:id/add-seats", () => {
   });
 
   it("should correctly handle concurrent seat additions", async () => {
-    // Arrange
     const { token } = await createAuthenticatedUser("ADMIN");
 
     const event = await createStoredEvent(
@@ -1411,13 +1410,11 @@ describe("POST /api/events/:id/add-seats", () => {
       { seatsAvailable: 100 },
     );
 
-    // Act
     const responses = await Promise.all([
       addSeatsRequest(event.id, token, 50),
       addSeatsRequest(event.id, token, 30),
     ]);
 
-    // Assert
     expect(responses.map((response) => response.status)).toEqual([200, 200]);
 
     const storedEvent = await prisma.event.findUnique({

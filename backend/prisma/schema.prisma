@@ -53,13 +53,12 @@ model Booking {
   userId     Int
   eventId    Int
   tickets    Int
-  totalPrice Int           @db.Integer
-  status     BookingStatus @default(CONFIRMED)
+  totalPrice Decimal       @db.Decimal(20, 0)
   bookedAt   DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  status     BookingStatus @default(CONFIRMED)
 
-  user  User  @relation(fields: [userId], references: [id])
-  event Event @relation(fields: [eventId], references: [id])
+  user User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@index([eventId])

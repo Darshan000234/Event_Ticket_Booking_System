@@ -4,22 +4,18 @@ import jwt from "jsonwebtoken";
 import { AppError } from "../errors/app.error.js";
 
 export class AuthError extends AppError {
+  constructor(statusCode, message) {
+    super(statusCode, message);
 
-    constructor(statusCode, message) {
-
-        super(statusCode, message);
-
-        this.name = "AuthError";
-
-    }
-
+    this.name = "AuthError";
+  }
 }
 
 const PUBLIC_USER_FIELDS = {
-    id: true,
-    name: true,
-    email: true,
-    role: true
+  id: true,
+  name: true,
+  email: true,
+  role: true,
 };
 
 function isValidEmail(email) {
@@ -44,21 +40,16 @@ function validateRegistration(userData) {
 }
 
 function validateLogin(userData) {
+  const { email, password } = userData ?? {};
 
-    const { email, password } = userData ?? {};
-
-    if (
-        !isValidEmail(email) ||
-        typeof password !== "string" ||
-        password.length === 0 ||
-        Buffer.byteLength(password, "utf8") > 72
-    ) {
-        throw new AuthError(
-            400,
-            "Invalid login details"
-        );
-    }
-
+  if (
+    !isValidEmail(email) ||
+    typeof password !== "string" ||
+    password.length === 0 ||
+    Buffer.byteLength(password, "utf8") > 72
+  ) {
+    throw new AuthError(400, "Invalid login details");
+  }
 }
 
 export async function registerUser(userData) {
