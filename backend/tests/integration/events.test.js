@@ -117,4 +117,59 @@ describe("POST /api/events", () => {
 
     expect(event).toBeNull();
   });
+
+  it("should allow an admin to create an event", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send(eventData);
+
+    expect(response.status).toBe(201);
+
+    expect(response.body.event.id).toEqual(expect.any(Number));
+
+    expect(response.body.event).toMatchObject(eventData);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: {
+        eventCode: eventData.eventCode,
+      },
+    });
+
+    expect(storedEvent).not.toBeNull();
+
+    expect(storedEvent).toMatchObject({
+      ...eventData,
+      dateTime: new Date(eventData.dateTime),
+    });
+  });
+
+  it("should reject an empty event code", async () => {
+
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+            ...eventData,
+            eventCode: ""
+        });
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message)
+        .toBe("Invalid event code");
+
+    const event = await prisma.event.findFirst({
+        where: {
+            name: eventData.name
+        }
+    });
+
+    expect(event).toBeNull();
+
+});
 });
