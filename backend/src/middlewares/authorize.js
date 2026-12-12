@@ -4,6 +4,6 @@ export function requireAdmin(req, res, next) {
       message: "Admin access required",
     });
   }
-  
+
   next();
 }

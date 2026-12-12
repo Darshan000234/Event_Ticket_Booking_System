@@ -8,9 +8,33 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
 });
 
 export function formatTicketPrice(price) {
-    return price === 0
-        ? "Free"
-        : currencyFormatter.format(price / 100);
+    if (
+        typeof price === "number" &&
+        !Number.isSafeInteger(price)
+    ) {
+        throw new RangeError("Unsafe price");
+    }
+
+    const amount = BigInt(price);
+
+    if (amount < 0n) {
+        throw new RangeError("Negative price");
+    }
+
+    if (amount === 0n) {
+        return "Free";
+    }
+
+    const whole = amount / 100n;
+    const remainder = amount % 100n;
+
+    const fraction = remainder
+        .toString()
+        .padStart(2, "0")
+        .replace(/0$/, "");
+
+    return currencyFormatter.format(whole) +
+        (remainder === 0n ? "" : `.${fraction}`);
 }
 
 export function parseTicketPrice(value) {

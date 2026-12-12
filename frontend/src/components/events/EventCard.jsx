@@ -1,8 +1,12 @@
 import Button from "../ui/Button";
 
+import { formatTicketPrice } from "../../utils/price";
+import { formatDateTime } from "../../utils/date";
+
 import {
-    formatTicketPrice
-} from "../../utils/price";
+    canBookEvent,
+    getBookingBlockReason
+} from "../../utils/bookingRules";
 
 const categoryStyles = {
     CONCERT: {
@@ -41,74 +45,35 @@ const categoryStyles = {
     }
 };
 
-const dateFormatter = new Intl.DateTimeFormat(
-    undefined,
-    {
-        dateStyle: "medium",
-        timeStyle: "short"
-    }
-);
-
-function getAvailability(event, now) {
-    const startsAt = new Date(event.dateTime).getTime();
-
-    if (!Number.isFinite(startsAt)) {
-        return {
-            canBook: false,
-            label: "Date unavailable",
-            style: "bg-slate-100 text-slate-700"
-        };
-    }
-
-    if (startsAt <= now) {
-        return {
-            canBook: false,
-            label: "Event started",
-            style: "bg-slate-100 text-slate-700"
-        };
-    }
-
-    if (event.seatsAvailable <= 0) {
-        return {
-            canBook: false,
-            label: "Sold out",
-            style: "bg-red-50 text-red-700"
-        };
-    }
-
-    return {
-        canBook: true,
-        label: "Available",
-        style: "bg-emerald-50 text-emerald-700"
-    };
-}
-
 export default function EventCard({
     event,
     now,
     onBook
 }) {
-    const category =
-        event.category.trim().toUpperCase();
+    const category = event.category.trim().toUpperCase();
 
     const categoryStyle =
-        categoryStyles[category] ??
-        categoryStyles.DEFAULT;
+        Object.hasOwn(categoryStyles, category)
+            ? categoryStyles[category]
+            : categoryStyles.DEFAULT;
 
-    const availability =
-        getAvailability(event, now);
+    const blockReason = getBookingBlockReason(
+        event,
+        now
+    );
 
-    const eventDate = new Date(event.dateTime);
+    const canBook = !blockReason;
 
-    const validDate =
-        Number.isFinite(eventDate.getTime());
+    const availabilityStyle = canBook
+        ? "bg-emerald-50 text-emerald-700"
+        : blockReason === "Sold out"
+            ? "bg-red-50 text-red-700"
+            : "bg-slate-100 text-slate-700";
 
     function handleBook() {
-        if (!getAvailability(event, Date.now()).canBook) {
-            return;
+        if (canBookEvent(event, Date.now())) {
+            onBook(event);
         }
-
-        onBook(event);
     }
 
     return (
@@ -153,21 +118,11 @@ export default function EventCard({
 
             <div className="flex flex-1 flex-col p-5">
                 <div className="mb-4">
-                    <h3
-                        className="
-                            break-words text-lg font-semibold
-                            leading-snug text-slate-900
-                        "
-                    >
+                    <h3 className="break-words text-lg font-semibold leading-snug text-slate-900">
                         {event.name}
                     </h3>
 
-                    <div
-                        className="
-                            mt-3 flex items-start gap-2
-                            text-sm text-slate-600
-                        "
-                    >
+                    <div className="mt-3 flex items-start gap-2 text-sm text-slate-600">
                         <svg
                             aria-hidden="true"
                             viewBox="0 0 24 24"
@@ -187,12 +142,7 @@ export default function EventCard({
                         </span>
                     </div>
 
-                    <div
-                        className="
-                            mt-2 flex items-start gap-2
-                            text-sm text-slate-600
-                        "
-                    >
+                    <div className="mt-2 flex items-start gap-2 text-sm text-slate-600">
                         <svg
                             aria-hidden="true"
                             viewBox="0 0 24 24"
@@ -214,12 +164,12 @@ export default function EventCard({
                             <path d="M16 3v4M8 3v4M3 10h18" />
                         </svg>
 
-                        {validDate ? (
-                            <time dateTime={event.dateTime}>
-                                {dateFormatter.format(eventDate)}
-                            </time>
-                        ) : (
+                        {blockReason === "Date unavailable" ? (
                             <span>Date unavailable</span>
+                        ) : (
+                            <time dateTime={event.dateTime}>
+                                {formatDateTime(event.dateTime)}
+                            </time>
                         )}
                     </div>
                 </div>
@@ -229,10 +179,10 @@ export default function EventCard({
                         className={`
                             rounded-full px-2.5 py-1
                             text-xs font-semibold
-                            ${availability.style}
+                            ${availabilityStyle}
                         `}
                     >
-                        {availability.label}
+                        {blockReason || "Available"}
                     </span>
 
                     <span className="text-xs text-slate-600">
@@ -243,30 +193,19 @@ export default function EventCard({
                     </span>
                 </div>
 
-                <div
-                    className="
-                        mt-auto flex items-center
-                        justify-between gap-3
-                        border-t border-slate-100 pt-4
-                    "
-                >
-                    <div>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <div className="min-w-0">
                         <p className="text-xs text-slate-500">
                             Per ticket
                         </p>
 
-                        <p
-                            className="
-                                break-words text-xl font-bold
-                                tracking-tight text-slate-900
-                            "
-                        >
+                        <p className="break-words text-xl font-bold tracking-tight text-slate-900">
                             {formatTicketPrice(event.ticketPrice)}
                         </p>
                     </div>
 
                     <Button
-                        disabled={!availability.canBook}
+                        disabled={!canBook}
                         onClick={handleBook}
                         aria-label={`Book ${event.name}`}
                         className="shrink-0"

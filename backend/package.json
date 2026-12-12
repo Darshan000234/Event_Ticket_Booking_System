@@ -12,6 +12,7 @@
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
     "db:generate": "prisma generate --config prisma.config.ts",
+    "db:seed": "tsx prisma/seed.js",
     "db:migrate": "prisma migrate dev --config prisma.config.ts",
     "db:migrate:test": "cross-env NODE_ENV=test prisma migrate deploy --config prisma.config.ts"
   },

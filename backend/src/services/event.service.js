@@ -60,7 +60,7 @@ function validateEventData(eventData) {
     throw new EventError(400, "Invalid event date");
   }
 
-  if (!isNonNegativeInteger(eventData.ticketPrice)) {
+  if (!isNonNegativeInteger(eventData.ticketPrice) || eventData.ticketPrice % 100 !== 0 ) {
     throw new EventError(400, "Invalid ticket price");
   }
 
