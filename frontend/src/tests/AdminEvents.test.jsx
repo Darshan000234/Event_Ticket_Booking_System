@@ -308,10 +308,10 @@ describe("Event creation", () => {
       within(dialog).getByText("Enter a valid event date and time"),
     ).toBeInTheDocument();
 
-    expect(within(dialog).getByText(/Enter a valid price/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Enter a valid non-negative price/)).toBeInTheDocument();
 
     expect(
-      within(dialog).getByText(/Enter a whole number from 0/),
+      within(dialog).getByText("Enter a non-negative whole number."),
     ).toBeInTheDocument();
 
     expect(mutationRequests(request)).toHaveLength(0);
@@ -837,7 +837,7 @@ describe("Adding available seats", () => {
       );
 
       expect(
-        within(dialog).getByText(/Enter a whole number from 1/),
+        within(dialog).getByText("Enter a positive whole number."),
       ).toBeInTheDocument();
 
       expect(mutationRequests(request)).toHaveLength(0);

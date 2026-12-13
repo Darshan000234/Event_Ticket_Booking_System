@@ -429,15 +429,15 @@ describe("Event search and filters", () => {
     ],
     [
       [["Minimum price (₹)", "-100"]],
-      "Enter a price from ₹0 to ₹21,474,836.47 with up to 2 decimal places",
+      "Enter a valid price with up to 2 decimal places.",
     ],
     [
       [["Maximum price (₹)", "499.999"]],
-      "Enter a price from ₹0 to ₹21,474,836.47 with up to 2 decimal places",
+      "Enter a valid price with up to 2 decimal places.",
     ],
     [
       [["Maximum price (₹)", "21474836.48"]],
-      "Enter a price from ₹0 to ₹21,474,836.47 with up to 2 decimal places",
+      "Enter a valid price with up to 2 decimal places.",
     ],
   ])("prevents requests with invalid filters %j", async (fields, message) => {
     const interaction = userEvent.setup();
