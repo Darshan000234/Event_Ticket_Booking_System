@@ -39,7 +39,7 @@ function isValidEventDate(value) {
   return date.toISOString() === normalized;
 }
 
-function validateEventData(eventData) {
+function validateEventData(eventData, operation) {
   if (!isNonEmptyString(eventData?.eventCode)) {
     throw new EventError(400, "Invalid event code");
   }
@@ -60,12 +60,24 @@ function validateEventData(eventData) {
     throw new EventError(400, "Invalid event date");
   }
 
-  if (!isNonNegativeInteger(eventData.ticketPrice) || eventData.ticketPrice % 100 !== 0 ) {
+  if (!isNonNegativeInteger(eventData.ticketPrice)) {
     throw new EventError(400, "Invalid ticket price");
   }
 
-  if (!isNonNegativeInteger(eventData.seatsAvailable)) {
-    throw new EventError(400, "Invalid available seats");
+  if (operation === "create") {
+    if (!isNonNegativeInteger(eventData.seatsAvailable)) {
+      throw new EventError(400, "Invalid available seats");
+    }
+  }
+
+  if (
+    operation === "update" &&
+    Object.hasOwn(eventData, "seatsAvailable")
+  ) {
+    throw new EventError(
+      400,
+      "Available seats cannot be updated directly"
+    );
   }
 }
 
@@ -194,7 +206,7 @@ function buildEventSearchWhere(filters) {
   return where;
 }
 
-function buildEventWriteData(eventData) {
+function buildEventWriteData(eventData, operation) {
   return {
     eventCode: eventData.eventCode,
     name: eventData.name,
@@ -202,7 +214,9 @@ function buildEventWriteData(eventData) {
     category: eventData.category,
     dateTime: new Date(eventData.dateTime),
     ticketPrice: eventData.ticketPrice,
-    seatsAvailable: eventData.seatsAvailable,
+    ...(operation === "create" && {
+      seatsAvailable: eventData.seatsAvailable,
+    }),
   };
 }
 
@@ -219,11 +233,11 @@ export async function getUpcomingEvents() {
 }
 
 export async function createEvent(eventData) {
-  validateEventData(eventData);
+  validateEventData(eventData,"create");
 
   try {
     return await prisma.event.create({
-      data: buildEventWriteData(eventData),
+      data: buildEventWriteData(eventData,"create"),
     });
   } catch (error) {
     throw mapEventCodeError(error);
@@ -243,14 +257,21 @@ export async function searchEvents(query = {}) {
 export async function updateEvent(id, eventData) {
   const eventId = parseEventId(id);
 
-  validateEventData(eventData);
+  if (Object.hasOwn(eventData, "seatsAvailable")) {
+    throw new EventError(
+      400,
+      "Available seats cannot be updated directly"
+    );
+  }
+
+  validateEventData(eventData, "update");
 
   try {
     return await prisma.event.update({
       where: {
         id: eventId,
       },
-      data: buildEventWriteData(eventData),
+      data: buildEventWriteData(eventData, "update"),
     });
   } catch (error) {
     if (error?.code === "P2025") {
@@ -273,6 +294,13 @@ export async function deleteEvent(id) {
   } catch (error) {
     if (error?.code === "P2025") {
       throw new EventError(404, "Event not found");
+    }
+
+    if (error?.code === "P2003") {
+      throw new EventError(
+          409,
+          "Cannot delete an event with existing bookings"
+      );
     }
 
     throw error;
