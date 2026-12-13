@@ -511,135 +511,127 @@ describe("Event creation", () => {
 });
 
 describe("Event editing", () => {
-  it("submits all required fields and uses the latest unmodified seat count", async () => {
-    const interaction = userEvent.setup();
+  it("updates event details without overwriting concurrent seat changes", async () => {
+  const interaction = userEvent.setup();
 
-    const original = createEvent();
+  const original = createEvent();
 
-    let currentEvent = original;
+  let currentEvent = { ...original };
 
-    let getCount = 0;
-
-    const request = vi.fn(async (config) => {
-      if (config.method === "get") {
-        getCount += 1;
-
-        // Simulate five tickets being booked
-        // after the administrator opens the form.
-        if (getCount === 2) {
-          currentEvent = {
-            ...currentEvent,
-            seatsAvailable: 95,
-          };
-        }
-
-        return response(config, {
-          events: [currentEvent],
-        });
-      }
-
-      expect(config.method).toBe("put");
-      expect(config.url).toBe("/events/1");
-
-      const payload = JSON.parse(config.data);
-
-      expect(payload).toEqual({
-        eventCode: "EVT-001",
-        name: "Updated Conference",
-        venue: "Pune",
-        category: "CONFERENCE",
-        dateTime: original.dateTime,
-        ticketPrice: 49900,
-        seatsAvailable: 95,
-      });
-
-      currentEvent = {
-        ...currentEvent,
-        ...payload,
-      };
-
+  const request = vi.fn(async (config) => {
+    if (config.method === "get") {
       return response(config, {
-        event: currentEvent,
+        events: [currentEvent],
       });
+    }
+
+    expect(config.method).toBe("put");
+    expect(config.url).toBe("/events/1");
+
+    const payload = JSON.parse(config.data);
+
+    expect(payload).toEqual({
+      eventCode: "EVT-001",
+      name: "Updated Conference",
+      venue: "Pune",
+      category: "CONFERENCE",
+      dateTime: original.dateTime,
+      ticketPrice: 49900,
     });
 
-    api.defaults.adapter = request;
+    expect(payload).not.toHaveProperty("seatsAvailable");
 
-    renderAdmin();
+    currentEvent = {
+      ...currentEvent,
+      ...payload,
+    };
 
-    const dialog = await openEdit(interaction);
-
-    expect(within(dialog).getByLabelText(/^Ticket price/)).toHaveValue(
-      "499.00",
-    );
-
-    expect(within(dialog).getByLabelText(/^Available seats/)).toHaveValue(
-      "100",
-    );
-
-    expect(within(dialog).getByLabelText(/^Event date and time/)).toHaveValue(
-      "2035-01-20T10:30:45.123",
-    );
-
-    changeField(dialog, /^Event name/, "Updated Conference");
-
-    await interaction.click(
-      within(dialog).getByRole("button", {
-        name: "Save changes",
-      }),
-    );
-
-    expect(
-      await screen.findByText("Event updated successfully."),
-    ).toBeInTheDocument();
-
-    expect(
-      await screen.findByRole("cell", {
-        name: "Updated Conference",
-      }),
-    ).toBeInTheDocument();
-
-    expect(request).toHaveBeenCalledTimes(4);
-    expect(mutationRequests(request)).toHaveLength(1);
-  });
-
-  it("rejects an explicit seat-count change when availability has concurrently changed", async () => {
-    const interaction = userEvent.setup();
-
-    let getCount = 0;
-
-    const request = vi.fn(async (config) => {
-      getCount += 1;
-
-      return response(config, {
-        events: [
-          createEvent({
-            seatsAvailable: getCount === 1 ? 100 : 95,
-          }),
-        ],
-      });
+    return response(config, {
+      event: currentEvent,
     });
-
-    api.defaults.adapter = request;
-
-    renderAdmin();
-
-    const dialog = await openEdit(interaction);
-
-    changeField(dialog, /^Available seats/, "120");
-
-    await interaction.click(
-      within(dialog).getByRole("button", {
-        name: "Save changes",
-      }),
-    );
-
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "Seat availability changed",
-    );
-
-    expect(mutationRequests(request)).toHaveLength(0);
   });
+
+  api.defaults.adapter = request;
+
+  renderAdmin();
+
+  const dialog = await openEdit(interaction);
+
+  expect(
+    within(dialog).getByLabelText(/^Ticket price/)
+  ).toHaveValue("499.00");
+
+  expect(
+    within(dialog).getByLabelText(/^Available seats/)
+  ).toHaveValue("100");
+
+  expect(
+    within(dialog).getByLabelText(/^Event date and time/)
+  ).toHaveValue("2035-01-20T10:30:45.123");
+
+  // Simulate five tickets being booked while
+  // the admin is editing the event.
+  currentEvent = {
+    ...currentEvent,
+    seatsAvailable: 95,
+  };
+
+  changeField(dialog, /^Event name/, "Updated Conference");
+
+  await interaction.click(
+    within(dialog).getByRole("button", {
+      name: "Save changes",
+    }),
+  );
+
+  expect(
+    await screen.findByText("Event updated successfully.")
+  ).toBeInTheDocument();
+
+  const row = await screen.findByRole("row", {
+    name: /Updated Conference/,
+  });
+
+  expect(within(row).getByText("95")).toBeInTheDocument();
+
+  expect(mutationRequests(request)).toHaveLength(1);
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+  it("should prevent admins from editing available seats", async () => {
+  const interaction = userEvent.setup();
+
+  api.defaults.adapter = vi.fn(async (config) => {
+    return response(config, {
+      events: [
+        createEvent({
+          seatsAvailable: 100,
+        }),
+      ],
+    });
+  });
+
+  renderAdmin();
+
+  const dialog = await openEdit(interaction);
+
+  const seatsInput = within(dialog).getByLabelText(
+    /^Available seats/
+  );
+
+  expect(seatsInput).toHaveAttribute("readonly");
+  expect(seatsInput).toHaveValue("100");
+
+  await interaction.type(seatsInput, "120");
+
+  expect(seatsInput).toHaveValue("100");
+
+  expect(
+    within(dialog).getByText(
+      "Seat availability cannot be modified here. Use Add seats to increase the available seats."
+    )
+  ).toBeInTheDocument();
+});
 });
 
 describe("Event deletion", () => {

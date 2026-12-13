@@ -144,13 +144,16 @@ export function validateEventForm(values, originalEvent) {
             "Enter a valid price from ₹0 to ₹21,474,836.47 (up to 2 decimal places)";
     }
 
-    data.seatsAvailable = parseSeatQuantity(
-        values.seatsAvailable
-    );
+    // Validate and include seats only during creation.
+    if (!originalEvent) {
+        data.seatsAvailable = parseSeatQuantity(
+            values.seatsAvailable
+        );
 
-    if (data.seatsAvailable === null) {
-        errors.seatsAvailable =
-            "Enter a whole number from 0 to 2,147,483,647";
+        if (data.seatsAvailable === null) {
+            errors.seatsAvailable =
+                "Enter a whole number from 0 to 2,147,483,647";
+        }
     }
 
     return { data, errors };
