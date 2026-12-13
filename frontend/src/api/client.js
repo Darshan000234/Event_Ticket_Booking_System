@@ -16,7 +16,7 @@ const baseURL =
 
 const api = axios.create({
     baseURL,
-    timeout: 15000
+    timeout: import.meta.env.PROD ? 90000 : 15000
 });
 
 api.interceptors.request.use((config) => {
