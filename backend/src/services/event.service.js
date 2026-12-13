@@ -257,13 +257,6 @@ export async function searchEvents(query = {}) {
 export async function updateEvent(id, eventData) {
   const eventId = parseEventId(id);
 
-  if (Object.hasOwn(eventData, "seatsAvailable")) {
-    throw new EventError(
-      400,
-      "Available seats cannot be updated directly"
-    );
-  }
-
   validateEventData(eventData, "update");
 
   try {
