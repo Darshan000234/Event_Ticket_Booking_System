@@ -377,4 +377,113 @@ describe("POST /api/bookings/:id/cancel", () => {
 
     await expectCancellationState(booking, event, "CONFIRMED", 2147483646);
   });
+
+  it("should maintain correct availability during concurrent booking, cancellation and seat addition", async () => {
+    const { booking, event, token } = await createCancellationFixture({
+      seatsAvailable: 100,
+    });
+
+    const buyer = await createTestUser("buyer", "USER");
+    const admin = await createTestUser("admin", "ADMIN");
+
+    const [bookingResponse, cancellationResponse, additionResponse] =
+      await Promise.all([
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set("Authorization", `Bearer ${buyer.token}`)
+          .send({ tickets: 5 }),
+
+        cancelBookingRequest(booking.id, token),
+
+        request(app)
+          .post(`/api/events/${event.id}/add-seats`)
+          .set("Authorization", `Bearer ${admin.token}`)
+          .send({ seats: 50 }),
+      ]);
+
+    expect(bookingResponse.status).toBe(201);
+    expect(cancellationResponse.status).toBe(200);
+    expect(additionResponse.status).toBe(200);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.seatsAvailable).toBe(147);
+
+    const cancelledBooking = await prisma.booking.findUnique({
+      where: { id: booking.id },
+    });
+
+    expect(cancelledBooking.status).toBe("CANCELLED");
+
+    const newBooking = await prisma.booking.findUnique({
+      where: { id: bookingResponse.body.booking.id },
+    });
+
+    expect(newBooking).toMatchObject({
+      userId: buyer.user.id,
+      eventId: event.id,
+      tickets: 5,
+      status: "CONFIRMED",
+    });
+
+    expect(
+      await prisma.booking.count({
+        where: { eventId: event.id },
+      }),
+    ).toBe(2);
+  });
+
+  it("should preserve seat availability during concurrent event editing and booking", async () => {
+    const event = await createTestEvent("concurrent-edit", {
+      seatsAvailable: 100,
+    });
+
+    const buyer = await createTestUser("buyer", "USER");
+    const admin = await createTestUser("admin", "ADMIN");
+
+    const updatedData = {
+      eventCode: event.eventCode,
+      name: "Updated Event",
+      venue: event.venue,
+      category: event.category,
+      dateTime: event.dateTime.toISOString(),
+      ticketPrice: event.ticketPrice,
+    };
+
+    const [updateResponse, bookingResponse] = await Promise.all([
+      request(app)
+        .put(`/api/events/${event.id}`)
+        .set("Authorization", `Bearer ${admin.token}`)
+        .send(updatedData),
+
+      request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set("Authorization", `Bearer ${buyer.token}`)
+        .send({ tickets: 5 }),
+    ]);
+
+    expect(updateResponse.status).toBe(200);
+    expect(bookingResponse.status).toBe(201);
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent.name).toBe("Updated Event");
+    expect(storedEvent.seatsAvailable).toBe(95);
+
+    const storedBooking = await prisma.booking.findUnique({
+      where: { id: bookingResponse.body.booking.id },
+    });
+
+    expect(storedBooking).toMatchObject({
+      userId: buyer.user.id,
+      eventId: event.id,
+      tickets: 5,
+      status: "CONFIRMED",
+    });
+  });
+  
 });
