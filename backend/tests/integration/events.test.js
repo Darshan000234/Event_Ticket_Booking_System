@@ -884,6 +884,29 @@ describe("PUT /api/events/:id", () => {
     expect(storedFirstEvent).toEqual(firstEvent);
     expect(storedSecondEvent).toEqual(secondEvent);
   });
+
+  it("should reject event updates without a request body", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000)
+    );
+
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe("Invalid event code");
+
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id }
+    });
+
+    expect(storedEvent).toEqual(event);
+  });
 });
 
 describe("DELETE /api/events/:id", () => {
