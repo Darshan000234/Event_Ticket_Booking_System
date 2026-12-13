@@ -52,23 +52,23 @@ afterEach(async () => {
   });
 
   await prisma.user.deleteMany({
-  where: {
-    email: {
-      in: [email, `booking-${email}`],
+    where: {
+      email: {
+        in: [email, `booking-${email}`],
+      },
     },
-  },
-});
+  });
 });
 
 afterAll(async () => {
   await prisma.$disconnect();
 });
 
-async function createAuthenticatedUser(role, userEmail = email)  {
+async function createAuthenticatedUser(role, userEmail = email) {
   const user = await prisma.user.create({
     data: {
       name: "Test User",
-      email : userEmail,
+      email: userEmail,
       passwordHash: await bcrypt.hash("Password123", 4),
       role,
     },
@@ -709,34 +709,34 @@ describe("GET /api/events/search", () => {
   });
 
   it("should find events created with surrounding category whitespace", async () => {
-  const { token } = await createAuthenticatedUser("ADMIN");
+    const { token } = await createAuthenticatedUser("ADMIN");
 
-  const createResponse = await request(app)
-    .post("/api/events")
-    .set("Authorization", `Bearer ${token}`)
-    .send({
-      ...eventData,
-      category: " CONCERT ",
-    });
+    const createResponse = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        ...eventData,
+        category: " CONCERT ",
+      });
 
-  expect(createResponse.status).toBe(201);
+    expect(createResponse.status).toBe(201);
 
-  const response = await request(app)
-    .get("/api/events/search")
-    .set("Authorization", `Bearer ${token}`)
-    .query({ category: "CONCERT" });
+    const response = await request(app)
+      .get("/api/events/search")
+      .set("Authorization", `Bearer ${token}`)
+      .query({ category: "CONCERT" });
 
-  expect(response.status).toBe(200);
+    expect(response.status).toBe(200);
 
-  expect(response.body.events).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        id: createResponse.body.event.id,
-        category: "CONCERT",
-      }),
-    ])
-  );
-});
+    expect(response.body.events).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: createResponse.body.event.id,
+          category: "CONCERT",
+        }),
+      ]),
+    );
+  });
 });
 
 describe("PUT /api/events/:id", () => {
@@ -922,7 +922,7 @@ describe("PUT /api/events/:id", () => {
   it("should reject event updates without a request body", async () => {
     const event = await createStoredEvent(
       "original",
-      new Date(Date.now() + 86400000)
+      new Date(Date.now() + 86400000),
     );
 
     const { token } = await createAuthenticatedUser("ADMIN");
@@ -936,13 +936,11 @@ describe("PUT /api/events/:id", () => {
     expect(response.body.message).toBe("Invalid event code");
 
     const storedEvent = await prisma.event.findUnique({
-      where: { id: event.id }
+      where: { id: event.id },
     });
 
     expect(storedEvent).toEqual(event);
   });
-
-  
 });
 
 describe("DELETE /api/events/:id", () => {
@@ -1065,49 +1063,49 @@ describe("DELETE /api/events/:id", () => {
   );
 
   it("should reject deleting an event with existing bookings", async () => {
-  const { user, token } = await createAuthenticatedUser(
-    "USER",
-    `booking-${email}`,
-  );
+    const { user, token } = await createAuthenticatedUser(
+      "USER",
+      `booking-${email}`,
+    );
 
-  const event = await createStoredEvent(
-    "booking",
-    new Date(Date.now() + 86400000),
-    { seatsAvailable: 100 },
-  );
+    const event = await createStoredEvent(
+      "booking",
+      new Date(Date.now() + 86400000),
+      { seatsAvailable: 100 },
+    );
 
-  const bookingResponse = await bookTickets(event.id, token, 2);
+    const bookingResponse = await bookTickets(event.id, token, 2);
 
-  expect(bookingResponse.status).toBe(201);
+    expect(bookingResponse.status).toBe(201);
 
-  const bookingId = bookingResponse.body.booking.id;
+    const bookingId = bookingResponse.body.booking.id;
 
-  const response = await deleteEventAs(event.id);
+    const response = await deleteEventAs(event.id);
 
-  expect(response.status).toBe(409);
-  expect(response.body.message).toBe(
-    "Cannot delete an event with existing bookings",
-  );
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe(
+      "Cannot delete an event with existing bookings",
+    );
 
-  const storedEvent = await prisma.event.findUnique({
-    where: { id: event.id },
+    const storedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(storedEvent).not.toBeNull();
+    expect(storedEvent.seatsAvailable).toBe(98);
+
+    const storedBooking = await prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+
+    expect(storedBooking).not.toBeNull();
+    expect(storedBooking).toMatchObject({
+      userId: user.id,
+      eventId: event.id,
+      tickets: 2,
+      status: "CONFIRMED",
+    });
   });
-
-  expect(storedEvent).not.toBeNull();
-  expect(storedEvent.seatsAvailable).toBe(98);
-
-  const storedBooking = await prisma.booking.findUnique({
-    where: { id: bookingId },
-  });
-
-  expect(storedBooking).not.toBeNull();
-  expect(storedBooking).toMatchObject({
-    userId: user.id,
-    eventId: event.id,
-    tickets: 2,
-    status: "CONFIRMED",
-  });
-});
 });
 
 describe("POST /api/events/:id/book", () => {
