@@ -21,10 +21,6 @@ export default function EventForm({
 
 
   const title = isEditing ? "Edit event" : "Create event";
-  if (title === "Edit event") {
-    console.log();
-    
-  }
   const [values, setValues] = useState(() => initialEventForm(event));
 
   const [errors, setErrors] = useState({});
