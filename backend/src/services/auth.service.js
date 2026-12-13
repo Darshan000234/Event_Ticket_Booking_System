@@ -96,7 +96,6 @@ export async function loginUser(userData) {
     throw new AuthError(401, "Invalid email or password");
   }
 
-  const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
   const token = jwt.sign(
     {

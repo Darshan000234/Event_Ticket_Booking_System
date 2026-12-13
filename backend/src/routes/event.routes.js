@@ -12,7 +12,6 @@ import {
   addEventSeats,
 } from "../controllers/event.controller.js";
 
-import { errorHandler } from "../middlewares/errorHandler.js";
 
 const router = Router();
 
@@ -30,6 +29,5 @@ router.post("/:id/book", authenticate, createBooking);
 
 router.post("/:id/add-seats", authenticate, requireAdmin, addEventSeats);
 
-router.use(errorHandler);
 
 export default router;
