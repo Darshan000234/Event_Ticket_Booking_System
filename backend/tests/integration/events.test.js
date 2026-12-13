@@ -52,19 +52,23 @@ afterEach(async () => {
   });
 
   await prisma.user.deleteMany({
-    where: { email },
-  });
+  where: {
+    email: {
+      in: [email, `booking-${email}`],
+    },
+  },
+});
 });
 
 afterAll(async () => {
   await prisma.$disconnect();
 });
 
-async function createAuthenticatedUser(role) {
+async function createAuthenticatedUser(role, userEmail = email)  {
   const user = await prisma.user.create({
     data: {
       name: "Test User",
-      email,
+      email : userEmail,
       passwordHash: await bcrypt.hash("Password123", 4),
       role,
     },
@@ -937,6 +941,8 @@ describe("PUT /api/events/:id", () => {
 
     expect(storedEvent).toEqual(event);
   });
+
+  
 });
 
 describe("DELETE /api/events/:id", () => {
@@ -1057,6 +1063,51 @@ describe("DELETE /api/events/:id", () => {
       expect(storedEvent).toEqual(event);
     },
   );
+
+  it("should reject deleting an event with existing bookings", async () => {
+  const { user, token } = await createAuthenticatedUser(
+    "USER",
+    `booking-${email}`,
+  );
+
+  const event = await createStoredEvent(
+    "booking",
+    new Date(Date.now() + 86400000),
+    { seatsAvailable: 100 },
+  );
+
+  const bookingResponse = await bookTickets(event.id, token, 2);
+
+  expect(bookingResponse.status).toBe(201);
+
+  const bookingId = bookingResponse.body.booking.id;
+
+  const response = await deleteEventAs(event.id);
+
+  expect(response.status).toBe(409);
+  expect(response.body.message).toBe(
+    "Cannot delete an event with existing bookings",
+  );
+
+  const storedEvent = await prisma.event.findUnique({
+    where: { id: event.id },
+  });
+
+  expect(storedEvent).not.toBeNull();
+  expect(storedEvent.seatsAvailable).toBe(98);
+
+  const storedBooking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+  });
+
+  expect(storedBooking).not.toBeNull();
+  expect(storedBooking).toMatchObject({
+    userId: user.id,
+    eventId: event.id,
+    tickets: 2,
+    status: "CONFIRMED",
+  });
+});
 });
 
 describe("POST /api/events/:id/book", () => {
