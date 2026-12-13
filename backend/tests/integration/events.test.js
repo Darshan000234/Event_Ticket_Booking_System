@@ -194,14 +194,12 @@ async function updateEventAs(id, data, role = "ADMIN") {
 
 function buildUpdatedEventData() {
   return {
-    ...eventData,
     eventCode: `${eventData.eventCode}-updated`,
     name: "Updated Sports Event",
     venue: "Mumbai",
     category: "SPORTS",
     dateTime: new Date(Date.now() + 3 * 86400000).toISOString(),
     ticketPrice: 75000,
-    seatsAvailable: 120,
   };
 }
 
@@ -329,6 +327,7 @@ describe("POST /api/events", () => {
 
     expect(event).toBeNull();
   });
+
   it("should reject an empty event name", async () => {
     await expectInvalidEvent({ name: "" }, "Invalid event name");
   });
@@ -447,6 +446,21 @@ describe("POST /api/events", () => {
     expect(response.status).toBe(201);
 
     expect(response.body.event).toMatchObject(overrides);
+  });
+
+  it("should allow a ticket price of 49999", async () => {
+    const { token } = await createAuthenticatedUser("ADMIN");
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        ...eventData,
+        ticketPrice: 49999,
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.event.ticketPrice).toBe(49999);
   });
 
   it("should reject an expired JWT", async () => {
@@ -736,7 +750,7 @@ describe("PUT /api/events/:id", () => {
     ["a new event code", false],
     ["the existing event code", true],
   ])(
-    "should allow an admin to update an event with ..",
+    "should allow an admin to update an event with %s",
     async (_, retainEventCode) => {
       const event = await createStoredEvent(
         "original",
@@ -756,6 +770,7 @@ describe("PUT /api/events/:id", () => {
       expect(response.body.event).toMatchObject({
         id: event.id,
         ...updatedData,
+        seatsAvailable: event.seatsAvailable,
       });
 
       const storedEvent = await prisma.event.findUnique({
@@ -767,6 +782,7 @@ describe("PUT /api/events/:id", () => {
         ...updatedData,
         dateTime: new Date(updatedData.dateTime),
         createdAt: event.createdAt,
+        seatsAvailable: event.seatsAvailable,
       });
     },
   );
@@ -811,8 +827,6 @@ describe("PUT /api/events/:id", () => {
     [{ dateTime: "invalid-date" }, "Invalid event date"],
 
     [{ ticketPrice: -100 }, "Invalid ticket price"],
-
-    [{ seatsAvailable: 1.5 }, "Invalid available seats"],
   ])("should reject invalid event updates %j", async (overrides, message) => {
     const event = await createStoredEvent(
       "original",
@@ -963,6 +977,33 @@ describe("DELETE /api/events/:id", () => {
 
     expect(response.body.message).toBe("Event not found");
   });
+
+  it.each([0, 50, 150, -1, 1.5])(
+    "should reject directly updating available seats to %s",
+    async (seatsAvailable) => {
+      const event = await createStoredEvent(
+        "original",
+        new Date(Date.now() + 86400000),
+        { seatsAvailable: 100 },
+      );
+
+      const response = await updateEventAs(event.id, {
+        ...buildUpdatedEventData(),
+        seatsAvailable,
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "Available seats cannot be updated directly",
+      );
+
+      const storedEvent = await prisma.event.findUnique({
+        where: { id: event.id },
+      });
+
+      expect(storedEvent).toEqual(event);
+    },
+  );
 });
 
 describe("POST /api/events/:id/book", () => {
