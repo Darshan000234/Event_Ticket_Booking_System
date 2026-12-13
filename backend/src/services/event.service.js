@@ -208,10 +208,10 @@ function buildEventSearchWhere(filters) {
 
 function buildEventWriteData(eventData, operation) {
   return {
-    eventCode: eventData.eventCode,
-    name: eventData.name,
-    venue: eventData.venue,
-    category: eventData.category,
+    eventCode: eventData.eventCode.trim(),
+    name: eventData.name.trim(),
+    venue: eventData.venue.trim(),
+    category: eventData.category.trim(),
     dateTime: new Date(eventData.dateTime),
     ticketPrice: eventData.ticketPrice,
     ...(operation === "create" && {
