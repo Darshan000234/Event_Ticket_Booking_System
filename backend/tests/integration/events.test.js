@@ -703,6 +703,36 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(400);
     expect(response.body.message).toBe(message);
   });
+
+  it("should find events created with surrounding category whitespace", async () => {
+  const { token } = await createAuthenticatedUser("ADMIN");
+
+  const createResponse = await request(app)
+    .post("/api/events")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      ...eventData,
+      category: " CONCERT ",
+    });
+
+  expect(createResponse.status).toBe(201);
+
+  const response = await request(app)
+    .get("/api/events/search")
+    .set("Authorization", `Bearer ${token}`)
+    .query({ category: "CONCERT" });
+
+  expect(response.status).toBe(200);
+
+  expect(response.body.events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        id: createResponse.body.event.id,
+        category: "CONCERT",
+      }),
+    ])
+  );
+});
 });
 
 describe("PUT /api/events/:id", () => {
