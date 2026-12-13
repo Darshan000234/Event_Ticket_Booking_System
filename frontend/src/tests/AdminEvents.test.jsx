@@ -951,4 +951,166 @@ describe("Adding available seats", () => {
 
     expect(within(row).getByText("100")).toBeInTheDocument();
   });
+
+  it("prevents repeated seat addition after an uncertain request outcome", async () => {
+  const interaction = userEvent.setup();
+
+  const pendingRefresh = deferred();
+
+  let event = createEvent({
+    seatsAvailable: 100,
+  });
+
+  let getRequests = 0;
+
+  const request = vi.fn(async (config) => {
+    if (config.method === "get") {
+      getRequests++;
+
+      // Simulate a failed first refresh.
+      if (getRequests === 2) {
+        await pendingRefresh.promise;
+
+        return rejectRequest(
+          config,
+          503,
+          "Unable to refresh events",
+        );
+      }
+
+      return response(config, {
+        events: [event],
+      });
+    }
+
+    expect(config.method).toBe("post");
+
+    expect(config.url).toBe("/events/1/add-seats");
+
+    expect(JSON.parse(config.data)).toEqual({
+      seats: 50,
+    });
+
+    // Simulate a successful backend update.
+    event = {
+      ...event,
+      seatsAvailable: event.seatsAvailable + 50,
+    };
+
+    // But the frontend never receives the response.
+    throw new AxiosError(
+      "Request timed out",
+      "ECONNABORTED",
+      config,
+    );
+  });
+
+  api.defaults.adapter = request;
+
+  renderAdmin();
+
+  const dialog = await openAddSeats(interaction);
+
+  changeField(dialog, /^Additional seats/, "50");
+
+  await interaction.click(
+    within(dialog).getByRole("button", {
+      name: "Confirm add seats",
+    }),
+  );
+
+  // The outcome is uncertain.
+  expect(
+    await within(dialog).findByRole("alert"),
+  ).toHaveTextContent("refresh");
+
+  const confirmButton = within(dialog).getByRole("button", {
+    name: "Confirm add seats",
+  });
+
+  // Another submission must not be allowed.
+  expect(confirmButton).toBeDisabled();
+
+  await interaction.click(confirmButton);
+
+  // Also verify that direct form submission is blocked.
+  fireEvent.submit(
+    within(dialog).getByRole("form", {
+      name: "Add seats",
+    }),
+  );
+
+  expect(mutationRequests(request)).toHaveLength(1);
+
+  // Closing the dialog must trigger a refresh.
+  await interaction.click(
+    within(dialog).getByRole("button", {
+      name: "Close and refresh",
+    }),
+  );
+
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  expect(
+    await screen.findByText("Loading events..."),
+  ).toBeInTheDocument();
+
+  expect(
+    screen.queryByRole("button", {
+      name: "Add seats to Tech Conference",
+    }),
+  ).not.toBeInTheDocument();
+
+  // Complete the first refresh with an error.
+  await act(async () => {
+    pendingRefresh.resolve();
+  });
+
+  expect(
+    await screen.findByText("Unable to refresh events"),
+  ).toBeInTheDocument();
+
+  // A failed refresh must not restore stale actions.
+  expect(
+    screen.queryByRole("button", {
+      name: "Add seats to Tech Conference",
+    }),
+  ).not.toBeInTheDocument();
+
+  // Retry the catalogue request successfully.
+  await interaction.click(
+    screen.getByRole("button", {
+      name: "Retry",
+    }),
+  );
+
+  const row = await screen.findByRole("row", {
+    name: /Tech Conference/,
+  });
+
+  // The original request actually succeeded.
+  expect(within(row).getByText("150")).toBeInTheDocument();
+
+  // Seat addition becomes available again.
+  const reopenedDialog = await openAddSeats(interaction);
+
+  expect(
+    within(reopenedDialog).getByText("150"),
+  ).toBeInTheDocument();
+
+  expect(
+    within(reopenedDialog).getByLabelText(/^Additional seats/),
+  ).toHaveValue("");
+
+  expect(
+    within(reopenedDialog).getByRole("button", {
+      name: "Confirm add seats",
+    }),
+  ).toBeEnabled();
+
+  // Exactly one mutation request was submitted.
+  expect(mutationRequests(request)).toHaveLength(1);
+
+  expect(event.seatsAvailable).toBe(150);
+});
 });
