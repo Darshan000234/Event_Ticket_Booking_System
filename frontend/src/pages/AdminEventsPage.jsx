@@ -32,6 +32,7 @@ export default function AdminEventsPage() {
   const [dialog, setDialog] = useState(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [requiresSeatRefresh, setRequiresSeatRefresh] = useState(false);
 
   const [mutationError, setMutationError] = useState("");
 
@@ -67,6 +68,10 @@ export default function AdminEventsPage() {
       return;
     }
 
+    if (type === "add-seats" && (requiresSeatRefresh || isLoading || error)) {
+      return;
+    }
+
     setMutationError("");
     setSuccessMessage("");
 
@@ -80,10 +85,16 @@ export default function AdminEventsPage() {
 
     setDialog(null);
     setMutationError("");
+
+    if (requiresSeatRefresh) {
+      setRequiresSeatRefresh(false);
+
+      retry();
+    }
   }
 
   async function runMutation(operation, confirmation) {
-    if (submittingRef.current) {
+    if (submittingRef.current || requiresSeatRefresh) {
       return;
     }
 
@@ -107,13 +118,23 @@ export default function AdminEventsPage() {
 
       let message = getApiErrorMessage(error, fallback);
 
-      if (
+      const isUncertainOutcome =
         error.isAxiosError &&
         error.config?.method !== "get" &&
-        (!error.response || error.response.status >= 500)
-      ) {
-        message +=
-          " Close this dialog and refresh the event list before retrying.";
+        (!error.response || error.response.status >= 500);
+
+      if (isUncertainOutcome) {
+        if (dialog.type === "add-seats") {
+          setRequiresSeatRefresh(true);
+
+          message =
+            "The seat addition may have succeeded. " +
+            "Close and refresh the event list to check " +
+            "current availability before adding seats again.";
+        } else {
+          message +=
+            " Close this dialog and refresh the event list before retrying.";
+        }
       }
 
       setMutationError(message);
@@ -325,6 +346,7 @@ export default function AdminEventsPage() {
         <AddSeatsDialog
           event={dialog.event}
           busy={isSubmitting}
+          requiresRefresh={requiresSeatRefresh}
           serverError={mutationError}
           onClose={closeDialog}
           onSubmit={handleAddSeats}
