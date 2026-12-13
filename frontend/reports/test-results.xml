@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="77" failures="1" errors="0" time="12.2365478">
+    <testsuite name="src/tests/AdminEvents.test.jsx" timestamp="2026-12-13T09:30:05.414Z" hostname="Darshan-007" tests="20" failures="1" errors="0" skipped="0" time="4.314899">
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Admin event dashboard &gt; does not fetch administrative data for a normal user" time="0.300916">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Admin event dashboard &gt; loads upcoming events and displays their availability" time="0.1678599">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event creation &gt; rejects missing fields and invalid numeric values" time="0.3342754">
+            <failure message="Unable to find an element with the text: /Enter a valid price/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+&lt;dialog
+  aria-describedby=&quot;_r_1_&quot;
+  aria-labelledby=&quot;_r_0_&quot;
+  class=&quot;
+                fixed inset-0 m-auto
+                max-h-[90dvh] w-[calc(100%-2rem)]
+                max-w-lg overflow-y-auto
+                rounded-2xl border border-slate-200
+                bg-white p-0 text-slate-900 shadow-xl
+                backdrop:bg-slate-900/50
+            &quot;
+  open=&quot;&quot;
+&gt;
+  &lt;div
+    class=&quot;p-5 sm:p-7&quot;
+  &gt;
+    &lt;div
+      class=&quot;mb-5 flex items-start justify-between gap-4&quot;
+    &gt;
+      &lt;div&gt;
+        &lt;h2
+          class=&quot;text-xl font-bold sm:text-2xl&quot;
+          id=&quot;_r_0_&quot;
+        &gt;
+          Create event
+        &lt;/h2&gt;
+        &lt;p
+          class=&quot;mt-2 text-sm leading-6 text-slate-600&quot;
+          id=&quot;_r_1_&quot;
+        &gt;
+          Add a new event to the shared catalogue.
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;button
+        aria-label=&quot;Close dialog&quot;
+        class=&quot;
+                inline-flex min-h-10 items-center justify-center
+                gap-2 rounded-lg px-4 py-2.5
+                text-sm font-semibold transition-colors
+                disabled:cursor-not-allowed disabled:opacity-50
+                border border-slate-300 bg-white text-slate-700 hover:bg-slate-50
+                shrink-0 px-3
+            &quot;
+        type=&quot;button&quot;
+      &gt;
+        &lt;svg
+          aria-hidden=&quot;true&quot;
+          class=&quot;h-4 w-4&quot;
+          fill=&quot;none&quot;
+          stroke=&quot;currentColor&quot;
+          stroke-linecap=&quot;round&quot;
+          stroke-width=&quot;2&quot;
+          viewBox=&quot;0 0 24 24&quot;
+        &gt;
+          &lt;path
+            d=&quot;m6 6 12 12M18 6 6 18&quot;
+          /&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;form
+      aria-busy=&quot;false&quot;
+      aria-label=&quot;Create event&quot;
+      class=&quot;space-y-5&quot;
+      novalidate=&quot;&quot;
+    &gt;
+      &lt;fieldset
+        class=&quot;space-y-4&quot;
+      &gt;
+        &lt;div
+          class=&quot;flex flex-col gap-1.5&quot;
+        &gt;
+          &lt;label
+            class=&quot;text-sm font-medium text-slate-700&quot;
+            for=&quot;_r_2_&quot;
+          &gt;
+            Event code
+            &lt;span
+              aria-hidden=&quot;true&quot;
+              class=&quot;ml-1 text-red-600&quot;
+            &gt;
+              *
+            &lt;/span&gt;
+          &lt;/label&gt;
+          &lt;input
+            aria-describedby=&quot;_r_2_-error&quot;
+            aria-invalid=&quot;true&quot;
+            class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-red-500
+                    
+                &quot;
+            data-initial-focus=&quot;true&quot;
+            id=&quot;_r_2_&quot;
+            name=&quot;eventCode&quot;
+            placeholder=&quot;EVT-001&quot;
+            required=&quot;&quot;
+            value=&quot;   &quot;
+          /&gt;
+          &lt;p
+            class=&quot;text-sm text-red-600&quot;
+            id=&quot;_r_2_-error&quot;
+          &gt;
+            Event code is required
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div
+          class=&quot;flex flex-col gap-1.5&quot;
+        &gt;
+          &lt;label
+            class=&quot;text-sm font-medium text-slate-700&quot;
+            for=&quot;_r_3_&quot;
+          &gt;
+            Event name
+            &lt;span
+              aria-hidden=&quot;true&quot;
+              class=&quot;ml-1 text-red-600&quot;
+            &gt;
+              *
+            &lt;/span&gt;
+          &lt;/label&gt;
+          &lt;input
+            aria-describedby=&quot;_r_3_-error&quot;
+            aria-invalid=&quot;true&quot;
+            class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-red-500
+                    
+                &quot;
+            id=&quot;_r_3_&quot;
+            name=&quot;name&quot;
+            placeholder=&quot;Enter event name&quot;
+            required=&quot;&quot;
+            value=&quot;&quot;
+          /&gt;
+          &lt;p
+            class=&quot;text-sm text-red-600&quot;
+            id=&quot;_r_3_-error&quot;
+          &gt;
+            Event name is required
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div
+          class=&quot;grid gap-4 sm:grid-cols-2&quot;
+        &gt;
+          &lt;div
+            class=&quot;flex flex-col gap-1.5&quot;
+          &gt;
+            &lt;label
+              class=&quot;text-sm font-medium text-slate-700&quot;
+              for=&quot;_r_4_&quot;
+            &gt;
+              Venue
+              &lt;span
+                aria-hidden=&quot;true&quot;
+                class=&quot;ml-1 text-red-600&quot;
+              &gt;
+                *
+              &lt;/span&gt;
+            &lt;/label&gt;
+            &lt;input
+              aria-invalid=&quot;false&quot;
+              class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-slate-300
+                    
+                &quot;
+              id=&quot;_r_4_&quot;
+      ..." type="TestingLibraryElementError">
+TestingLibraryElementError: Unable to find an element with the text: /Enter a valid price/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+&lt;dialog
+  aria-describedby=&quot;_r_1_&quot;
+  aria-labelledby=&quot;_r_0_&quot;
+  class=&quot;
+                fixed inset-0 m-auto
+                max-h-[90dvh] w-[calc(100%-2rem)]
+                max-w-lg overflow-y-auto
+                rounded-2xl border border-slate-200
+                bg-white p-0 text-slate-900 shadow-xl
+                backdrop:bg-slate-900/50
+            &quot;
+  open=&quot;&quot;
+&gt;
+  &lt;div
+    class=&quot;p-5 sm:p-7&quot;
+  &gt;
+    &lt;div
+      class=&quot;mb-5 flex items-start justify-between gap-4&quot;
+    &gt;
+      &lt;div&gt;
+        &lt;h2
+          class=&quot;text-xl font-bold sm:text-2xl&quot;
+          id=&quot;_r_0_&quot;
+        &gt;
+          Create event
+        &lt;/h2&gt;
+        &lt;p
+          class=&quot;mt-2 text-sm leading-6 text-slate-600&quot;
+          id=&quot;_r_1_&quot;
+        &gt;
+          Add a new event to the shared catalogue.
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;button
+        aria-label=&quot;Close dialog&quot;
+        class=&quot;
+                inline-flex min-h-10 items-center justify-center
+                gap-2 rounded-lg px-4 py-2.5
+                text-sm font-semibold transition-colors
+                disabled:cursor-not-allowed disabled:opacity-50
+                border border-slate-300 bg-white text-slate-700 hover:bg-slate-50
+                shrink-0 px-3
+            &quot;
+        type=&quot;button&quot;
+      &gt;
+        &lt;svg
+          aria-hidden=&quot;true&quot;
+          class=&quot;h-4 w-4&quot;
+          fill=&quot;none&quot;
+          stroke=&quot;currentColor&quot;
+          stroke-linecap=&quot;round&quot;
+          stroke-width=&quot;2&quot;
+          viewBox=&quot;0 0 24 24&quot;
+        &gt;
+          &lt;path
+            d=&quot;m6 6 12 12M18 6 6 18&quot;
+          /&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;form
+      aria-busy=&quot;false&quot;
+      aria-label=&quot;Create event&quot;
+      class=&quot;space-y-5&quot;
+      novalidate=&quot;&quot;
+    &gt;
+      &lt;fieldset
+        class=&quot;space-y-4&quot;
+      &gt;
+        &lt;div
+          class=&quot;flex flex-col gap-1.5&quot;
+        &gt;
+          &lt;label
+            class=&quot;text-sm font-medium text-slate-700&quot;
+            for=&quot;_r_2_&quot;
+          &gt;
+            Event code
+            &lt;span
+              aria-hidden=&quot;true&quot;
+              class=&quot;ml-1 text-red-600&quot;
+            &gt;
+              *
+            &lt;/span&gt;
+          &lt;/label&gt;
+          &lt;input
+            aria-describedby=&quot;_r_2_-error&quot;
+            aria-invalid=&quot;true&quot;
+            class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-red-500
+                    
+                &quot;
+            data-initial-focus=&quot;true&quot;
+            id=&quot;_r_2_&quot;
+            name=&quot;eventCode&quot;
+            placeholder=&quot;EVT-001&quot;
+            required=&quot;&quot;
+            value=&quot;   &quot;
+          /&gt;
+          &lt;p
+            class=&quot;text-sm text-red-600&quot;
+            id=&quot;_r_2_-error&quot;
+          &gt;
+            Event code is required
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div
+          class=&quot;flex flex-col gap-1.5&quot;
+        &gt;
+          &lt;label
+            class=&quot;text-sm font-medium text-slate-700&quot;
+            for=&quot;_r_3_&quot;
+          &gt;
+            Event name
+            &lt;span
+              aria-hidden=&quot;true&quot;
+              class=&quot;ml-1 text-red-600&quot;
+            &gt;
+              *
+            &lt;/span&gt;
+          &lt;/label&gt;
+          &lt;input
+            aria-describedby=&quot;_r_3_-error&quot;
+            aria-invalid=&quot;true&quot;
+            class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-red-500
+                    
+                &quot;
+            id=&quot;_r_3_&quot;
+            name=&quot;name&quot;
+            placeholder=&quot;Enter event name&quot;
+            required=&quot;&quot;
+            value=&quot;&quot;
+          /&gt;
+          &lt;p
+            class=&quot;text-sm text-red-600&quot;
+            id=&quot;_r_3_-error&quot;
+          &gt;
+            Event name is required
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div
+          class=&quot;grid gap-4 sm:grid-cols-2&quot;
+        &gt;
+          &lt;div
+            class=&quot;flex flex-col gap-1.5&quot;
+          &gt;
+            &lt;label
+              class=&quot;text-sm font-medium text-slate-700&quot;
+              for=&quot;_r_4_&quot;
+            &gt;
+              Venue
+              &lt;span
+                aria-hidden=&quot;true&quot;
+                class=&quot;ml-1 text-red-600&quot;
+              &gt;
+                *
+              &lt;/span&gt;
+            &lt;/label&gt;
+            &lt;input
+              aria-invalid=&quot;false&quot;
+              class=&quot;
+                    min-h-11 w-full rounded-lg border
+                    bg-white px-3.5 py-2.5 text-sm
+                    text-slate-900
+                    placeholder:text-slate-400
+                    disabled:cursor-not-allowed
+                    disabled:bg-slate-100
+                    border-slate-300
+                    
+                &quot;
+              id=&quot;_r_4_&quot;
+      ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/tests/AdminEvents.test.jsx:311:27
+            </failure>
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event creation &gt; creates an event with price 499.99 and refreshes the list" time="0.1935746">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event creation &gt; creates an event with price 0 and refreshes the list" time="0.3189351">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event creation &gt; displays duplicate event code errors and preserves the form" time="0.1922275">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event creation &gt; prevents repeated creation submissions while pending" time="0.1774953">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event editing &gt; updates event details without overwriting concurrent seat changes" time="0.1978499">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event editing &gt; should prevent admins from editing available seats" time="0.224875">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event deletion &gt; requires confirmation, prevents repeated requests and handles HTTP 204" time="0.2184444">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Event deletion &gt; preserves an event when deletion fails" time="0.2342568">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects invalid seat quantity &quot;&quot;" time="0.1366319">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects invalid seat quantity &quot;0&quot;" time="0.1454769">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects invalid seat quantity &quot;-5&quot;" time="0.1664986">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects invalid seat quantity &quot;1.5&quot;" time="0.1544128">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects invalid seat quantity &quot;2147483648&quot;" time="0.1413545">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; rejects a known capacity overflow before submitting" time="0.1721999">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; adds seats once and refreshes server availability" time="0.1876258">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; displays backend capacity errors without changing availability" time="0.2030124">
+        </testcase>
+        <testcase classname="src/tests/AdminEvents.test.jsx" name="Adding available seats &gt; prevents repeated seat addition after an uncertain request outcome" time="0.4391266">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/App.test.jsx" timestamp="2026-12-13T09:30:05.426Z" hostname="Darshan-007" tests="13" failures="0" errors="0" skipped="0" time="0.8207743">
+        <testcase classname="src/tests/App.test.jsx" name="Application route protection &gt; redirects unauthenticated visitors to login" time="0.2002111">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Application route protection &gt; redirects unauthenticated admin visitors to login" time="0.0315363">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Application route protection &gt; allows authenticated users to view events" time="0.0414162">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Application route protection &gt; denies admin access to normal users" time="0.0573587">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Application route protection &gt; allows administrators to access admin pages" time="0.0434142">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authentication session &gt; restores an existing session after remounting" time="0.011515">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authentication session &gt; does not restore an expired session" time="0.0223897">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authentication session &gt; establishes a session after successful login" time="0.0920007">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authentication session &gt; does not establish a session after failed login" time="0.0967918">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authentication session &gt; clears the session when the user logs out" time="0.0629953">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authenticated API requests &gt; attaches the bearer token to protected requests" time="0.003359">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authenticated API requests &gt; clears the active session after an authenticated 401" time="0.0588695">
+        </testcase>
+        <testcase classname="src/tests/App.test.jsx" name="Authenticated API requests &gt; preserves the session after a 403 response" time="0.0929434">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/AuthPages.test.jsx" timestamp="2026-12-13T09:30:05.429Z" hostname="Darshan-007" tests="16" failures="0" errors="0" skipped="0" time="1.8757744">
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Registration page &gt; prevents submission with invalid registration details" time="0.2776022">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Registration page &gt; rejects passwords exceeding 72 UTF-8 bytes" time="0.0848477">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Registration page &gt; registers a user and redirects to login with a success message" time="0.1403242">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Login page &gt; prevents submission with invalid login details" time="0.0801751">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Login page &gt; logs in a USER and redirects to the appropriate dashboard" time="0.0933486">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Login page &gt; logs in a ADMIN and redirects to the appropriate dashboard" time="0.1011237">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Login page &gt; returns users to their originally requested protected page" time="0.1119739">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Login page &gt; does not redirect a normal user to the requested admin page" time="0.0774722">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication form errors &gt; displays backend errors on /login" time="0.1324738">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication form errors &gt; displays backend errors on /register" time="0.0879556">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Pending authentication requests &gt; prevents repeated submissions on /login" time="0.153682">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Pending authentication requests &gt; prevents repeated submissions on /register" time="0.1720006">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication navigation &gt; redirects authenticated visitors away from /login" time="0.0548642">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication navigation &gt; redirects authenticated visitors away from /register" time="0.0641127">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication navigation &gt; allows users to show and hide their password" time="0.1611349">
+        </testcase>
+        <testcase classname="src/tests/AuthPages.test.jsx" name="Authentication navigation &gt; signs out through the navigation and returns to login" time="0.0759557">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/Bookings.test.jsx" timestamp="2026-12-13T09:30:05.433Z" hostname="Darshan-007" tests="16" failures="0" errors="0" skipped="0" time="3.0474252">
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents submission with invalid quantity &quot;&quot;" time="0.6780864">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents submission with invalid quantity &quot;0&quot;" time="0.2037536">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents submission with invalid quantity &quot;-1&quot;" time="0.271585">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents submission with invalid quantity &quot;1.5&quot;" time="0.2589912">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents submission with invalid quantity &quot;6&quot;" time="0.1362877">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; books tickets and refreshes the currently filtered events" time="0.3587139">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; prevents repeated booking submissions while pending" time="0.1850171">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; displays booking rejection and refreshes availability" time="0.144566">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Ticket booking &gt; displays booking rejection and refreshes availability" time="0.1390934">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="My bookings &gt; displays historical prices and preserves backend order" time="0.0339835">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="My bookings &gt; does not allow cancellation of cancelled or started bookings" time="0.0192067">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="My bookings &gt; shows an empty state with navigation to events" time="0.0245854">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Booking cancellation &gt; waits for server confirmation and retains the cancelled booking" time="0.1672188">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Booking cancellation &gt; does not incorrectly change status after cancellation fails" time="0.1409101">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Booking cancellation &gt; does not incorrectly change status after cancellation fails" time="0.1412512">
+        </testcase>
+        <testcase classname="src/tests/Bookings.test.jsx" name="Booking cancellation &gt; does not incorrectly change status after cancellation fails" time="0.1381599">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/EventsPage.test.jsx" timestamp="2026-12-13T09:30:05.437Z" hostname="Darshan-007" tests="12" failures="0" errors="0" skipped="0" time="2.1776749">
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Upcoming events dashboard &gt; displays loading and then renders upcoming events" time="0.4343628">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Upcoming events dashboard &gt; disables booking for sold-out and already-started events" time="0.3542434">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Upcoming events dashboard &gt; handles an empty catalogue and empty search results" time="0.1071783">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; sends the exact supported search parameters" time="0.1747044">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; resets filters and restores the upcoming events list" time="0.2834812">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; prevents requests with invalid filters [[&quot;Start date&quot;,&quot;2035-02-20&quot;],[&quot;End date&quot;,&quot;2035-02-10&quot;]]" time="0.0871821">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; prevents requests with invalid filters [[&quot;Minimum price (₹)&quot;,&quot;500&quot;],[&quot;Maximum price (₹)&quot;,&quot;100&quot;]]" time="0.0929559">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; prevents requests with invalid filters [[&quot;Minimum price (₹)&quot;,&quot;-100&quot;]]" time="0.0940563">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; prevents requests with invalid filters [[&quot;Maximum price (₹)&quot;,&quot;499.999&quot;]]" time="0.0919121">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event search and filters &gt; prevents requests with invalid filters [[&quot;Maximum price (₹)&quot;,&quot;21474836.48&quot;]]" time="0.0780091">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event request lifecycle &gt; displays API errors and retries the last applied search" time="0.2035628">
+        </testcase>
+        <testcase classname="src/tests/EventsPage.test.jsx" name="Event request lifecycle &gt; prevents an outdated response from replacing newer results" time="0.1686456">
+        </testcase>
+    </testsuite>
+</testsuites>

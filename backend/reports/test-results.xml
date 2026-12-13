@@ -1,285 +1,305 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="137" failures="0" errors="0" time="3.9782119">
-    <testsuite name="tests/integration/auth.test.js" timestamp="2026-12-12T10:14:27.700Z" hostname="Darshan-007" tests="18" failures="0" errors="0" skipped="0" time="1.5378373">
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should register new user successfully" time="0.4191805">
+<testsuites name="vitest tests" tests="147" failures="0" errors="0" time="6.1759705">
+    <testsuite name="tests/integration/auth.test.js" timestamp="2026-12-13T09:29:14.716Z" hostname="Darshan-007" tests="18" failures="0" errors="0" skipped="0" time="1.3110821">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should register new user successfully" time="0.438935">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with empty name" time="0.010681">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with empty name" time="0.0168559">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with missing name" time="0.0085795">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with missing name" time="0.0138575">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with short password" time="0.0077844">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with short password" time="0.012119">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with missing password" time="0.0086089">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with missing password" time="0.0138187">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with oversized password" time="0.0081624">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with oversized password" time="0.0072712">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject an invalid email" time="0.007665">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject an invalid email" time="0.0057846">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with an existing email" time="0.2409453">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should reject registration with an existing email" time="0.2271446">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should prevent concurrent duplicate registrations" time="0.1536753">
+        <testcase classname="tests/integration/auth.test.js" name="Post /api/auth/register &gt; should prevent concurrent duplicate registrations" time="0.1470972">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should authenticate a valid user and return a JWT" time="0.2448394">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should authenticate a valid user and return a JWT" time="0.1341303">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should authenticate a valid user and return a JWT" time="0.2406001">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should authenticate a valid user and return a JWT" time="0.1301089">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject an incorrect password" time="0.1532597">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject an incorrect password" time="0.1272597">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject a nonexistent user" time="0.0067516">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject a nonexistent user" time="0.0067407">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with missing email" time="0.0049116">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with missing email" time="0.0054742">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with invalid email" time="0.0040964">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with invalid email" time="0.0047388">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with missing password" time="0.0048275">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with missing password" time="0.0052614">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with empty password" time="0.0038447">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with empty password" time="0.0042608">
         </testcase>
-        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with oversized password" time="0.0042579">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/bookings.test.js" timestamp="2026-12-12T10:14:27.708Z" hostname="Darshan-007" tests="13" failures="0" errors="0" skipped="0" time="0.5612935">
-        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should reject unauthenticated booking requests" time="0.2082099">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should return only the authenticated user&apos;s bookings" time="0.0617827">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should return an empty array when the user has no bookings" time="0.0168204">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject unauthenticated cancellation" time="0.0165479">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation by another USER" time="0.0272336">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation by another ADMIN" time="0.0190234">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should allow the booking owner to cancel and restore seats" time="0.0190405">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation with an invalid booking ID" time="0.0094614">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation of a nonexistent booking" time="0.0190993">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation after the event has started" time="0.0182131">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should prevent cancelling the same booking twice" time="0.0245111">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should restore seats only once during concurrent cancellation" time="0.0963057">
-        </testcase>
-        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should roll back cancellation when seat restoration exceeds capacity" time="0.0202918">
+        <testcase classname="tests/integration/auth.test.js" name="POST /api/auth/login &gt; should reject login with oversized password" time="0.0052857">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/events.test.js" timestamp="2026-12-12T10:14:27.712Z" hostname="Darshan-007" tests="105" failures="0" errors="0" skipped="0" time="1.8498229">
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject unauthenticated event creation" time="0.3408003">
+    <testsuite name="tests/integration/bookings.test.js" timestamp="2026-12-13T09:29:14.728Z" hostname="Darshan-007" tests="15" failures="0" errors="0" skipped="0" time="0.7181771">
+        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should reject unauthenticated booking requests" time="0.2137838">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an invalid JWT" time="0.0290158">
+        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should return only the authenticated user&apos;s bookings" time="0.0628573">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject event creation by a normal user" time="0.0576837">
+        <testcase classname="tests/integration/bookings.test.js" name="GET /api/bookings/me &gt; should return an empty array when the user has no bookings" time="0.0155441">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an admin to create an event" time="0.0365937">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject unauthenticated cancellation" time="0.0188659">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an empty event code" time="0.0154998">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation by another USER" time="0.0396587">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an empty event name" time="0.0124192">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation by another ADMIN" time="0.0192801">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0108934">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should allow the booking owner to cancel and restore seats" time="0.0188044">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;eventCode&quot;:123}" time="0.0119524">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation with an invalid booking ID" time="0.013976">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;eventCode&quot;:&quot;   &quot;}" time="0.0144833">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation of a nonexistent booking" time="0.0216928">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.013043">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should reject cancellation after the event has started" time="0.0189166">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;name&quot;:123}" time="0.012805">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should prevent cancelling the same booking twice" time="0.0237648">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:&quot;&quot;}" time="0.0101486">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should restore seats only once during concurrent cancellation" time="0.0802328">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0106652">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should roll back cancellation when seat restoration exceeds capacity" time="0.0180696">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:&quot;   &quot;}" time="0.0113244">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should maintain correct availability during concurrent booking, cancellation and seat addition" time="0.1136921">
         </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:123}" time="0.012681">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;category&quot;:&quot;&quot;}" time="0.012491">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.01211">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;category&quot;:&quot;   &quot;}" time="0.0112103">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;dateTime&quot;:&quot;invalid-date&quot;}" time="0.0107425">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0104759">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;dateTime&quot;:&quot;2027-02-30T10:00:00Z&quot;}" time="0.010022">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:-100}" time="0.010293">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:100.5}" time="0.0107624">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0095004">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:&quot;500&quot;}" time="0.0086141">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:2147483648}" time="0.008086">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:-10}" time="0.010231">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0085933">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:1.5}" time="0.0080055">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:&quot;100&quot;}" time="0.0080865">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:2147483648}" time="0.0087376">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject a duplicate event code" time="0.0953669">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should prevent concurrent creation of duplicate event codes" time="0.0672403">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an event with zero available seats" time="0.0088696">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an event with zero ticket price" time="0.0087509">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an expired JWT" time="0.0087848">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should reject unauthenticated event requests" time="0.0053182">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return events for an authenticated user" time="0.0143894">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return events for an authenticated user" time="0.0109631">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return only upcoming events" time="0.0109248">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return an empty array when no upcoming events exist" time="0.0088589">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject unauthenticated search requests" time="0.0046201">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by name" time="0.0160418">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by venue" time="0.0140648">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by category" time="0.0144839">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should return an empty array when no events match" time="0.0156499">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should return all upcoming events without filters" time="0.0138307">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search events within a date range" time="0.0152294">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search events within a price range" time="0.0164047">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should apply multiple search filters together" time="0.0163175">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;startDate&quot;:&quot;invalid-date&quot;}" time="0.0098746">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;startDate&quot;:&quot;2030-12-31T00:00:00Z&quot;,&quot;endDate&quot;:&quot;2030-01-01T00:00:00Z&quot;}" time="0.0099148">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;minPrice&quot;:-100}" time="0.0086923">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;maxPrice&quot;:&quot;invalid&quot;}" time="0.009252">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;minPrice&quot;:50000,&quot;maxPrice&quot;:10000}" time="0.0092996">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject unauthenticated event updates" time="0.0081167">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject event updates by normal users" time="0.0100045">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should allow an admin to update an event with .." time="0.0140506">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should allow an admin to update an event with .." time="0.010244">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event ID abc" time="0.0075396">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event ID 2147483648" time="0.0070378">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject updating a nonexistent event" time="0.013221">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;eventCode&quot;:&quot;&quot;}" time="0.0094967">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {}" time="0.009196">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;venue&quot;:&quot;&quot;}" time="0.0103909">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;category&quot;:&quot;&quot;}" time="0.0091116">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;dateTime&quot;:&quot;invalid-date&quot;}" time="0.008756">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;ticketPrice&quot;:-100}" time="0.0092707">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;seatsAvailable&quot;:1.5}" time="0.0089117">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject updating an event with another event&apos;s code" time="0.0748943">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject unauthenticated event deletion" time="0.0076146">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject event deletion by normal users" time="0.0093275">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should allow an admin to delete an event" time="0.0111673">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject deletion with invalid event ID abc" time="0.0072701">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject deletion with invalid event ID 0" time="0.0070107">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should return 404 when deleting a nonexistent event" time="0.0104034">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject unauthenticated ticket booking" time="0.00881">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should allow a USER to book 2 tickets" time="0.0357275">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should allow a ADMIN to book 5 tickets" time="0.0139441">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity 0" time="0.0095427">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity -1" time="0.0096117">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity 1.5" time="0.0095706">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity &quot;2&quot;" time="0.0097447">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity undefined" time="0.0096338">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking with an invalid event ID" time="0.0088454">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking for a nonexistent event" time="0.0145461">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking for a past event" time="0.0138132">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking when 1 seats exist and 2 are requested" time="0.0120863">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking when 0 seats exist and 1 are requested" time="0.0113127">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should handle concurrent bookings with 3 available seats" time="0.0728336">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should handle concurrent bookings with 4 available seats" time="0.0178644">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should restore seats if booking creation fails" time="0.0206845">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject unauthenticated seat additions" time="0.0077905">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject seat additions by normal users" time="0.0114952">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should allow an admin to increase available seats" time="0.0108561">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 0" time="0.008612">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity -10" time="0.0087546">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 2.5" time="0.0090459">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity &quot;50&quot;" time="0.0088173">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity undefined" time="0.0129895">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 2147483648" time="0.0097529">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject adding seats with an invalid event ID" time="0.0078219">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject adding seats to a nonexistent event" time="0.0105652">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject additions exceeding maximum seat capacity" time="0.0116321">
-        </testcase>
-        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should correctly handle concurrent seat additions" time="0.012705">
+        <testcase classname="tests/integration/bookings.test.js" name="POST /api/bookings/:id/cancel &gt; should preserve seat availability during concurrent event editing and booking" time="0.0342793">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/setup.test.js" timestamp="2026-12-12T10:14:27.740Z" hostname="Darshan-007" tests="1" failures="0" errors="0" skipped="0" time="0.0292582">
-        <testcase classname="tests/integration/setup.test.js" name="Express application is accessible" time="0.0278197">
+    <testsuite name="tests/integration/events.test.js" timestamp="2026-12-13T09:29:14.733Z" hostname="Darshan-007" tests="113" failures="0" errors="0" skipped="0" time="4.0851921">
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject unauthenticated event creation" time="1.2097418">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an invalid JWT" time="0.0186641">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject event creation by a normal user" time="0.0831246">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an admin to create an event" time="0.0546051">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an empty event code" time="0.0267537">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an empty event name" time="0.0217439">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0229331">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;eventCode&quot;:123}" time="0.022518">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;eventCode&quot;:&quot;   &quot;}" time="0.0205321">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0199992">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;name&quot;:123}" time="0.0185014">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:&quot;&quot;}" time="0.0177532">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0179767">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:&quot;   &quot;}" time="0.0184067">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;venue&quot;:123}" time="0.0185246">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;category&quot;:&quot;&quot;}" time="0.0192131">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0189583">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;category&quot;:&quot;   &quot;}" time="0.0175055">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;dateTime&quot;:&quot;invalid-date&quot;}" time="0.0203313">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.016559">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;dateTime&quot;:&quot;2027-02-30T10:00:00Z&quot;}" time="0.0170684">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:-100}" time="0.0164651">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:100.5}" time="0.0183568">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0206008">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:&quot;500&quot;}" time="0.0167695">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;ticketPrice&quot;:2147483648}" time="0.0212243">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:-10}" time="0.0200779">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {}" time="0.0210755">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:1.5}" time="0.0184865">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:&quot;100&quot;}" time="0.0184668">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject invalid event data {&quot;seatsAvailable&quot;:2147483648}" time="0.0178833">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject a duplicate event code" time="0.1937549">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should prevent concurrent creation of duplicate event codes" time="0.1308214">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an event with zero available seats" time="0.0194395">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow an event with zero ticket price" time="0.0185422">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should allow a ticket price of 49999" time="0.0185128">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events &gt; should reject an expired JWT" time="0.0181488">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should reject unauthenticated event requests" time="0.0107658">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return events for an authenticated user" time="0.0286179">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return events for an authenticated user" time="0.0223734">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return only upcoming events" time="0.0240494">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events &gt; should return an empty array when no upcoming events exist" time="0.0201374">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject unauthenticated search requests" time="0.0105432">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by name" time="0.0329975">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by venue" time="0.0282615">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search upcoming events by category" time="0.0285208">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should return an empty array when no events match" time="0.0204916">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should return all upcoming events without filters" time="0.0204071">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search events within a date range" time="0.0265561">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should search events within a price range" time="0.0260726">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should apply multiple search filters together" time="0.0291386">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;startDate&quot;:&quot;invalid-date&quot;}" time="0.0129631">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;startDate&quot;:&quot;2030-12-31T00:00:00Z&quot;,&quot;endDate&quot;:&quot;2030-01-01T00:00:00Z&quot;}" time="0.014709">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;minPrice&quot;:-100}" time="0.0136312">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;maxPrice&quot;:&quot;invalid&quot;}" time="0.0140836">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should reject invalid search filters {&quot;minPrice&quot;:50000,&quot;maxPrice&quot;:10000}" time="0.0120977">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="GET /api/events/search &gt; should find events created with surrounding category whitespace" time="0.0203806">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject unauthenticated event updates" time="0.0113522">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject event updates by normal users" time="0.0158808">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should allow an admin to update an event with a new event code" time="0.0238498">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should allow an admin to update an event with the existing event code" time="0.0172856">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event ID abc" time="0.0123678">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event ID 2147483648" time="0.0129156">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject updating a nonexistent event" time="0.0214663">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;eventCode&quot;:&quot;&quot;}" time="0.0167048">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {}" time="0.015283">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;venue&quot;:&quot;&quot;}" time="0.0150699">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;category&quot;:&quot;&quot;}" time="0.0143528">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;dateTime&quot;:&quot;invalid-date&quot;}" time="0.0145006">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject invalid event updates {&quot;ticketPrice&quot;:-100}" time="0.0148494">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject updating an event with another event&apos;s code" time="0.1235696">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="PUT /api/events/:id &gt; should reject event updates without a request body" time="0.0173015">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject unauthenticated event deletion" time="0.0105951">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject event deletion by normal users" time="0.0160872">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should allow an admin to delete an event" time="0.0195421">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject deletion with invalid event ID abc" time="0.0129865">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject deletion with invalid event ID 0" time="0.0121103">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should return 404 when deleting a nonexistent event" time="0.0163693">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject directly updating available seats to 0" time="0.0142554">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject directly updating available seats to 50" time="0.0153568">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject directly updating available seats to 150" time="0.0163176">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject directly updating available seats to -1" time="0.0152044">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject directly updating available seats to 1.5" time="0.015802">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="DELETE /api/events/:id &gt; should reject deleting an event with existing bookings" time="0.1993687">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject unauthenticated ticket booking" time="0.014415">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should allow a USER to book 2 tickets" time="0.0222034">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should allow a ADMIN to book 5 tickets" time="0.0239776">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity 0" time="0.0159724">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity -1" time="0.0152088">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity 1.5" time="0.0147486">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity &quot;2&quot;" time="0.0156521">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject invalid ticket quantity undefined" time="0.0158932">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking with an invalid event ID" time="0.0129982">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking for a nonexistent event" time="0.0232213">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking for a past event" time="0.0188369">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking when 1 seats exist and 2 are requested" time="0.0190752">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should reject booking when 0 seats exist and 1 are requested" time="0.0184165">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should handle concurrent bookings with 3 available seats" time="0.1326574">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should handle concurrent bookings with 4 available seats" time="0.0298217">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/book &gt; should restore seats if booking creation fails" time="0.031295">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject unauthenticated seat additions" time="0.0099201">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject seat additions by normal users" time="0.0146376">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should allow an admin to increase available seats" time="0.0171327">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 0" time="0.0160076">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity -10" time="0.0184059">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 2.5" time="0.0153854">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity &quot;50&quot;" time="0.0155105">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity undefined" time="0.0181883">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject invalid seat quantity 2147483648" time="0.0233684">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject adding seats with an invalid event ID" time="0.0134905">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject adding seats to a nonexistent event" time="0.019619">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should reject additions exceeding maximum seat capacity" time="0.0189616">
+        </testcase>
+        <testcase classname="tests/integration/events.test.js" name="POST /api/events/:id/add-seats &gt; should correctly handle concurrent seat additions" time="0.0287025">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/setup.test.js" timestamp="2026-12-13T09:29:14.770Z" hostname="Darshan-007" tests="1" failures="0" errors="0" skipped="0" time="0.0615192">
+        <testcase classname="tests/integration/setup.test.js" name="Express application is accessible" time="0.0589752">
         </testcase>
     </testsuite>
 </testsuites>

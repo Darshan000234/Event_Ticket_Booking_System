@@ -213,7 +213,7 @@ describe("Registration page", () => {
 
         expect(
             screen.getByText(
-                "Password must not exceed 72 UTF-8 bytes"
+                "Your password is too long. Please use a shorter password."
             )
         ).toBeInTheDocument();
 

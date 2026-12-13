@@ -58,8 +58,7 @@ export default function DeleteEventDialog({
                     </p>
 
                     <p className="mt-2 text-sm leading-6 text-red-700">
-                        Events with associated booking
-                        records cannot be deleted.
+                        Events with existing bookings cannot be deleted.
                     </p>
                 </div>
 

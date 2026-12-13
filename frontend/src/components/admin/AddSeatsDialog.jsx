@@ -40,7 +40,7 @@ export default function AddSeatsDialog({
     }
 
     if (seats === null) {
-      setError("Enter a whole number from 1 to 2,147,483,647");
+      setError("Enter a positive whole number.");
 
       return;
     }
@@ -121,9 +121,7 @@ export default function AddSeatsDialog({
         </div>
 
         <p className="text-xs leading-5 text-slate-500">
-          The server will atomically add seats to the current availability. The
-          final seat count may differ from this estimate if bookings change
-          concurrently.
+          Final availability may change as customers book tickets.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">

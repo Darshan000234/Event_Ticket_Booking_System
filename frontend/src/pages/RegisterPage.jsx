@@ -179,8 +179,7 @@ export default function RegisterPage() {
                                 text-slate-500
                             "
                         >
-                            Use at least 8 characters and no
-                            more than 72 UTF-8 bytes.
+                            Use at least 8 characters.
                         </p>
                     </div>
 

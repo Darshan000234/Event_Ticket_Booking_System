@@ -268,8 +268,7 @@ export default function BookingModal({
                 </div>
 
                 <p className="text-xs leading-5 text-slate-500">
-                    Final availability and price are confirmed
-                    by the server when booking.
+                    Final price and availability are confirmed when you book.
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">

@@ -508,6 +508,57 @@ describe("Event creation", () => {
 
     expect(mutationRequests(request)).toHaveLength(1);
   });
+
+  it.each(["create", "edit"])(
+    "rejects a past event date during %s",
+    async (operation) => {
+        const interaction = userEvent.setup();
+
+        const request = vi.fn(async (config) => {
+            return response(config, {
+                events: [createEvent()]
+            });
+        });
+
+        api.defaults.adapter = request;
+
+        renderAdmin();
+
+        await screen.findByText("Tech Conference");
+
+        const dialog = operation === "create"
+            ? await openCreate(interaction)
+            : await openEdit(interaction);
+
+        if (operation === "create") {
+            fillEventForm(dialog, {
+                dateTime: "2000-01-01T10:30"
+            });
+        } else {
+            changeField(
+                dialog,
+                /^Event date and time/,
+                "2000-01-01T10:30"
+            );
+        }
+
+        await interaction.click(
+            within(dialog).getByRole("button", {
+                name: operation === "create"
+                    ? "Create event"
+                    : "Save changes"
+            })
+        );
+
+        expect(
+            within(dialog).getByText(
+                "Event date and time must be in the future"
+            )
+        ).toBeInTheDocument();
+
+        expect(mutationRequests(request)).toHaveLength(0);
+    }
+);
 });
 
 describe("Event editing", () => {

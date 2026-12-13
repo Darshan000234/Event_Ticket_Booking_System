@@ -497,6 +497,15 @@ describe("POST /api/events", () => {
 
     expect(event).toBeNull();
   });
+
+  it("should reject creation of an event in the past", async () => {
+    await expectInvalidEvent(
+      {
+        dateTime: new Date(Date.now() - 86400000).toISOString(),
+      },
+      "Event date and time must be in the future",
+    );
+  });
 });
 
 describe("GET /api/events", () => {
@@ -937,6 +946,32 @@ describe("PUT /api/events/:id", () => {
 
     const storedEvent = await prisma.event.findUnique({
       where: { id: event.id },
+    });
+
+    expect(storedEvent).toEqual(event);
+  });
+
+  it("should reject rescheduling an event to the past", async () => {
+    const event = await createStoredEvent(
+      "original",
+      new Date(Date.now() + 86400000),
+    );
+
+    const response = await updateEventAs(event.id, {
+      ...buildUpdatedEventData(),
+      dateTime: new Date(Date.now() - 86400000).toISOString(),
+    });
+
+    expect(response.status).toBe(400);
+
+    expect(response.body.message).toBe(
+      "Event date and time must be in the future",
+    );
+
+    const storedEvent = await prisma.event.findUnique({
+      where: {
+        id: event.id,
+      },
     });
 
     expect(storedEvent).toEqual(event);

@@ -221,8 +221,7 @@ export default function AdminEventsPage() {
       </header>
 
       <div className="rounded-lg border border-indigo-100 bg-brand-50 px-4 py-3 text-sm leading-6 text-brand-800">
-        This dashboard displays upcoming events only. Past events are excluded
-        by the existing API.
+        Only upcoming events are displayed
       </div>
 
       {!isLoading && !error && (

@@ -60,6 +60,10 @@ function validateEventData(eventData, operation) {
     throw new EventError(400, "Invalid event date");
   }
 
+  if (new Date(eventData.dateTime).getTime() <= Date.now()) {
+    throw new EventError(400, "Event date and time must be in the future");
+  }
+
   if (!isNonNegativeInteger(eventData.ticketPrice)) {
     throw new EventError(400, "Invalid ticket price");
   }
@@ -70,14 +74,8 @@ function validateEventData(eventData, operation) {
     }
   }
 
-  if (
-    operation === "update" &&
-    Object.hasOwn(eventData, "seatsAvailable")
-  ) {
-    throw new EventError(
-      400,
-      "Available seats cannot be updated directly"
-    );
+  if (operation === "update" && Object.hasOwn(eventData, "seatsAvailable")) {
+    throw new EventError(400, "Available seats cannot be updated directly");
   }
 }
 
@@ -233,11 +231,11 @@ export async function getUpcomingEvents() {
 }
 
 export async function createEvent(eventData) {
-  validateEventData(eventData,"create");
+  validateEventData(eventData, "create");
 
   try {
     return await prisma.event.create({
-      data: buildEventWriteData(eventData,"create"),
+      data: buildEventWriteData(eventData, "create"),
     });
   } catch (error) {
     throw mapEventCodeError(error);
@@ -251,6 +249,7 @@ export async function searchEvents(query = {}) {
 
   return prisma.event.findMany({
     where,
+    orderBy: [{ dateTime: "asc" }, { id: "asc" }],
   });
 }
 
@@ -291,8 +290,8 @@ export async function deleteEvent(id) {
 
     if (error?.code === "P2003") {
       throw new EventError(
-          409,
-          "Cannot delete an event with existing bookings"
+        409,
+        "Cannot delete an event with existing bookings",
       );
     }
 

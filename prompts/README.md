@@ -7,6 +7,8 @@ AI tool: ChatGPT
 - `chatgpt-01-initial-project-setup.txt`: saved assistant response, copied without content changes. Original user prompt is not present in this source.
 - `chatgpt-02-project-structure.txt`: saved assistant response, copied without content changes. Original user prompt is not present in this source.
 - `chatgpt-03-shared-links.md`: six supplied shared links with prompt references.
+- `chatgpt-04-frontend-development.md`: Public share link to the
+  original ChatGPT frontend development conversation.
 
 ## Collection note
 

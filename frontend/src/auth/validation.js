@@ -34,7 +34,7 @@ function validatePassword(password, isRegistration) {
     if (
         getPasswordByteLength(password) > MAX_PASSWORD_BYTES
     ) {
-        return "Password must not exceed 72 UTF-8 bytes";
+        return "Your password is too long. Please use a shorter password.";
     }
 
     return undefined;

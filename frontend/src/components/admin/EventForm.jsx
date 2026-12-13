@@ -19,7 +19,6 @@ export default function EventForm({
 }) {
   const isEditing = Boolean(event);
 
-
   const title = isEditing ? "Edit event" : "Create event";
   const [values, setValues] = useState(() => initialEventForm(event));
 
@@ -140,7 +139,7 @@ export default function EventForm({
               label="Event date and time"
               name="dateTime"
               type="datetime-local"
-              step="0.001"
+              step="60"
               value={values.dateTime}
               onChange={handleChange}
               error={errors.dateTime}
@@ -152,8 +151,7 @@ export default function EventForm({
               id="event-date-help"
               className="mt-1.5 text-xs leading-5 text-slate-500"
             >
-              Uses your local timezone. Past events will not appear in the
-              upcoming events catalogue.
+              Select a future date and time in your local timezone.
             </p>
           </div>
 
@@ -186,7 +184,9 @@ export default function EventForm({
           </div>
 
           <p className="text-xs leading-5 text-slate-500">
-            Enter 0 for a free event or an event with no available seats.
+            {isEditing
+              ? "Enter 0 for a free event."
+              : "Enter 0 for a free event or an event with no available seats."}
           </p>
 
           {isEditing && (
