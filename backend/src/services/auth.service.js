@@ -53,6 +53,7 @@ function validateLogin(userData) {
 }
 
 export async function registerUser(userData) {
+  // Enforce bcrypt's 72-byte limit to prevent silent password truncation.
   validateRegistration(userData);
 
   const { name, email, password } = userData;
@@ -95,7 +96,6 @@ export async function loginUser(userData) {
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new AuthError(401, "Invalid email or password");
   }
-
 
   const token = jwt.sign(
     {

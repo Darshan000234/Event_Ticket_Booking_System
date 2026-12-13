@@ -73,7 +73,8 @@ function validateEventData(eventData, operation) {
       throw new EventError(400, "Invalid available seats");
     }
   }
-
+  // Prevent stale event edits from overwriting availability
+  // changed by bookings, cancellations or seat additions.
   if (operation === "update" && Object.hasOwn(eventData, "seatsAvailable")) {
     throw new EventError(400, "Available seats cannot be updated directly");
   }

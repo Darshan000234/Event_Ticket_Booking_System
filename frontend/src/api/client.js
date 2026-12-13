@@ -55,7 +55,8 @@ api.interceptors.response.use(
             authorization.startsWith("Bearer ")
         ) {
             const token = authorization.slice(7);
-
+            // Invalidate only the session associated with the failed request
+// so an older response cannot sign out a newly authenticated user.
             invalidateSession(token);
         }
 

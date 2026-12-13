@@ -47,7 +47,8 @@ export async function bookEvent(id, userId, tickets) {
   const eventId = parseEventId(id);
 
   validateTicketQuantity(tickets);
-
+  // Check availability and decrement seats in one atomic update
+  // to prevent concurrent bookings from overselling an event.
   return prisma.$transaction(
     async (tx) => {
       const [event] = await tx.event.updateManyAndReturn({
@@ -70,12 +71,16 @@ export async function bookEvent(id, userId, tickets) {
       if (!event) {
         await handleUnavailableEvent(tx, eventId);
       }
-
+      // Recheck the event start time because the database update
+      // may have waited for another transaction to release its lock.
       const bookedAt = new Date();
 
       if (event.dateTime <= bookedAt) {
         throw new AppError(400, "Event has already started");
       }
+
+      // Store the booking-time price in paise using BigInt
+      // to avoid precision loss for large booking totals.
 
       const totalPrice = (
         BigInt(event.ticketPrice) * BigInt(tickets)
@@ -112,7 +117,8 @@ export async function getMyBookings(userId) {
 
 export async function cancelBooking(id, userId) {
   const bookingId = parseBookingId(id);
-
+  // Only transition confirmed bookings to cancelled so concurrent
+  // cancellation requests cannot restore the same seats twice.
   return prisma.$transaction(
     async (tx) => {
       const [booking] = await tx.booking.updateManyAndReturn({
